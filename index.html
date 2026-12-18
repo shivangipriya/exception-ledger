@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception Ledger — evidence-first third-party reassessments</title>
+<meta name="description" content="A reviewer's desk for third-party reassessments: every changed field needs a verbatim document span, every hold carries a reason code, and every override tunes the rule set.">
+<meta property="og:title" content="Exception Ledger">
+<meta property="og:description" content="Evidence-first reassessment packets for third-party risk: diff against the last approval, hold what is unsupported, and measure the exceptions you create.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Exception Ledger — styles */
+:root {
+  --ink: #101828;
+  --ink-2: #475467;
+  --ink-3: #667085;
+  --line: #e4e7ec;
+  --line-2: #d0d5dd;
+  --paper: #fbfbfa;
+  --panel: #ffffff;
+  --brand: #002161;
+  --brand-2: #1d4ed8;
+  --brand-soft: #eef2fa;
+  --hold: #b42318;
+  --hold-bg: #fef3f2;
+  --request: #b54708;
+  --request-bg: #fffaeb;
+  --clear: #067647;
+  --clear-bg: #ecfdf3;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: "Instrument Sans", var(--sans);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--brand-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 72px; }
+
+/* header */
+header.top {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.top-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 24px 0;
+}
+.brandline { display: flex; align-items: flex-start; gap: 12px; }
+.mark {
+  width: 26px; height: 26px; flex: 0 0 26px; margin-top: 2px;
+  border: 1.5px solid var(--brand); border-radius: 3px;
+  position: relative;
+}
+.mark::before, .mark::after {
+  content: ""; position: absolute; left: 5px; right: 5px; height: 1.5px; background: var(--brand);
+}
+.mark::before { top: 8px; }
+.mark::after { top: 14px; right: 11px; }
+h1 {
+  font-family: var(--display);
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin: 0;
+  font-weight: 600;
+}
+.tagline { color: var(--ink-3); font-size: 13px; margin: 2px 0 0; }
+.top-right { margin-left: auto; display: flex; gap: 8px; align-items: center; padding-top: 3px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  border: 1px solid var(--line-2); border-radius: 3px; padding: 3px 7px; color: var(--ink-2);
+  background: #fff;
+}
+.chip.mono { font-family: var(--mono); letter-spacing: 0; text-transform: none; font-size: 11px; }
+
+nav.tabs {
+  display: flex; gap: 2px; margin-top: 14px; overflow-x: auto;
+}
+nav.tabs button {
+  appearance: none; background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: 9px 12px 10px; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-3);
+  cursor: pointer; white-space: nowrap;
+}
+nav.tabs button:hover { color: var(--ink); }
+nav.tabs button[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+nav.tabs .count { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: 5px; }
+
+/* sections */
+section.view { display: none; padding-top: 24px; }
+section.view.active { display: block; }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
+}
+.panel + .panel { margin-top: 16px; }
+.panel-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; border-bottom: 1px solid var(--line);
+}
+.panel-head h2 {
+  font-family: var(--display); font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.01em;
+}
+.panel-head .sub { color: var(--ink-3); font-size: 12.5px; }
+.panel-body { padding: 16px; }
+.panel-head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+/* buttons */
+button.btn {
+  appearance: none; font: inherit; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--line-2); background: #fff; color: var(--ink);
+  padding: 7px 12px; border-radius: 4px; cursor: pointer;
+}
+button.btn:hover { border-color: var(--ink-3); }
+button.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+button.btn.primary:hover { background: #001845; }
+button.btn.ghost { border-color: transparent; color: var(--ink-3); font-weight: 500; }
+button.btn.ghost:hover { color: var(--ink); background: #f4f5f7; }
+button.btn.danger { color: var(--hold); border-color: #f3c1bb; }
+button.btn.sm { padding: 4px 8px; font-size: 12px; }
+button.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* forms */
+label.field { display: block; }
+label.field > span.lbl {
+  display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px;
+}
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  font: inherit; font-size: 13px; color: var(--ink);
+  border: 1px solid var(--line-2); border-radius: 4px; background: #fff;
+  padding: 7px 9px; width: 100%;
+}
+textarea {
+  font-family: var(--mono); font-size: 12px; line-height: 1.6; resize: vertical;
+  min-height: 190px; tab-size: 2;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #c7d7fe; outline-offset: 0; border-color: var(--brand-2);
+}
+.hint { color: var(--ink-3); font-size: 12px; margin: 5px 0 0; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.row > * { flex: 0 0 auto; }
+.grow { flex: 1 1 180px; }
+
+/* table */
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tbl th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--ink-3); font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+table.tbl td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.tbl tr:last-child td { border-bottom: 0; }
+table.tbl td.mono, .mono { font-family: var(--mono); font-size: 12px; }
+table.tbl tr.clickable:hover { background: #fafbfc; cursor: pointer; }
+.muted { color: var(--ink-3); }
+
+/* decision */
+.decision {
+  display: flex; align-items: center; gap: 14px; padding: 16px;
+  border-radius: 5px; border: 1px solid var(--line);
+}
+.decision.hold { background: var(--hold-bg); border-color: #f7c9c3; }
+.decision.request { background: var(--request-bg); border-color: #f5d9a8; }
+.decision.clear { background: var(--clear-bg); border-color: #b7e4c9; }
+.decision .big {
+  font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
+}
+.decision.hold .big { color: var(--hold); }
+.decision.request .big { color: var(--request); }
+.decision.clear .big { color: var(--clear); }
+.decision .why { color: var(--ink-2); font-size: 13px; }
+.stats { display: flex; gap: 22px; margin-left: auto; }
+.stat { text-align: right; }
+.stat .n { font-family: var(--mono); font-size: 17px; font-weight: 600; }
+.stat .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+
+/* reasons */
+ul.reasons { list-style: none; margin: 0; padding: 0; }
+ul.reasons li {
+  padding: 13px 0; border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 78px 1fr; gap: 12px;
+}
+ul.reasons li:last-child { border-bottom: 0; }
+.code {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 600; padding: 2px 6px;
+  border-radius: 3px; display: inline-block; height: fit-content;
+}
+.code.hold { background: var(--hold-bg); color: var(--hold); border: 1px solid #f7c9c3; }
+.code.request { background: var(--request-bg); color: var(--request); border: 1px solid #f5d9a8; }
+.reason-title { font-weight: 600; font-size: 13.5px; }
+.reason-detail { color: var(--ink-2); font-size: 13px; margin-top: 3px; }
+.quote {
+  font-family: var(--mono); font-size: 12px; background: #f8f9fb; border-left: 2px solid var(--line-2);
+  padding: 6px 9px; margin-top: 8px; color: var(--ink-2); white-space: pre-wrap; word-break: break-word;
+}
+.quote .src { color: var(--ink-3); display: block; font-size: 11px; margin-bottom: 2px; }
+
+pre.draft {
+  font-family: var(--mono); font-size: 12px; line-height: 1.65; white-space: pre-wrap;
+  background: #fbfcfd; border: 1px solid var(--line); border-radius: 4px; padding: 14px; margin: 0;
+  max-height: 420px; overflow: auto;
+}
+
+.empty {
+  text-align: center; padding: 44px 20px; color: var(--ink-3);
+}
+.empty h3 { font-family: var(--display); font-size: 16px; color: var(--ink); margin: 0 0 6px; font-weight: 600; }
+.empty p { margin: 0 auto 16px; max-width: 480px; font-size: 13px; }
+
+.banner {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px;
+  background: #f5f7fb; border: 1px solid #dbe3f2; border-radius: 4px;
+  font-size: 12.5px; color: var(--ink-2); margin-bottom: 14px;
+}
+.banner strong { color: var(--ink); }
+
+.verdict { font-size: 12px; font-weight: 600; }
+.verdict.ok { color: var(--clear); }
+.verdict.bad { color: var(--hold); }
+.verdict.warn { color: var(--request); }
+
+details.audit { margin-top: 14px; }
+details.audit summary {
+  cursor: pointer; font-size: 12px; color: var(--ink-3); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+details.audit pre {
+  font-family: var(--mono); font-size: 11.5px; background: #fbfcfd; border: 1px solid var(--line);
+  border-radius: 4px; padding: 12px; overflow: auto; margin: 8px 0 0;
+}
+
+.note-list { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
+.note-list li { margin-bottom: 6px; }
+
+.kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: 13px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; }
+
+footer.foot {
+  border-top: 1px solid var(--line); margin-top: 36px; padding: 16px 0 0;
+  color: var(--ink-3); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap;
+}
+footer.foot .spacer { margin-left: auto; }
+
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; font-size: 12.5px; padding: 9px 14px;
+  border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .18s;
+}
+.toast.show { opacity: 1; }
+
+@media (max-width: 860px) {
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .stats { margin-left: 0; width: 100%; justify-content: space-between; }
+  .decision { flex-wrap: wrap; }
+  .kv { grid-template-columns: 110px 1fr; }
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brandline">
+      <div class="mark" aria-hidden="true"></div>
+      <div>
+        <h1>Exception Ledger</h1>
+        <p class="tagline">Evidence-first reassessments for third-party risk</p>
+      </div>
+      <div class="top-right">
+        <span class="chip mono">engine 1.3.0</span>
+        <span class="chip">86 engine checks</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-view="queue" aria-selected="true">Queue</button>
+      <button data-view="packet" aria-selected="false">Packet</button>
+      <button data-view="rules" aria-selected="false">Rules</button>
+      <button data-view="metrics" aria-selected="false">Metrics</button>
+      <button data-view="eval" aria-selected="false">Extraction</button>
+      <button data-view="checks" aria-selected="false">Checks</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="view active" id="view-queue"></section>
+  <section class="view" id="view-packet"></section>
+  <section class="view" id="view-rules"></section>
+  <section class="view" id="view-metrics"></section>
+  <section class="view" id="view-eval"></section>
+  <section class="view" id="view-checks"></section>
+
+  <footer class="foot">
+    <span>Maintained by <a href="https://www.linkedin.com/in/shivangii-priyaa" target="_blank" rel="noopener">Shivangi Priya</a></span>
+    <span>Nothing leaves this browser: no account, no server, no model call.</span>
+    <span class="spacer">Workflow and rules are my own reading of how supplier reassessments run. No company or client data is used.</span>
+  </footer>
+</div>
+
+<div id="boot-error" style="display:none;position:fixed;top:0;left:0;right:0;background:#b42318;color:#fff;padding:10px 16px;font:13px/1.5 monospace;z-index:99"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+window.onerror = function (msg, src, line) {
+  var box = document.getElementById('boot-error');
+  if (box) { box.style.display = 'block'; box.textContent = 'Script error: ' + msg + ' (line ' + line + ')'; }
+};
+</script>
+<script>
+/* Exception Ledger — review engine
+ * Pure functions, no DOM, no network. Runs in the browser and in node (for tests).
+ * Design rule: a value only counts as evidenced when a verbatim span in an attached
+ * document supports it. Everything else becomes a reason code a reviewer can act on.
+ */
+(function (root) {
+  'use strict';
+
+  var ENGINE_VERSION = '1.3.0';
+
+  /* ---------- canonical fields ---------- */
+
+  var FIELDS = {
+    legal_name:        { label: 'Legal name',        kind: 'name' },
+    registration_no:   { label: 'Registration no.',  kind: 'id' },
+    tax_id:            { label: 'Tax ID',            kind: 'id' },
+    country:           { label: 'Country',           kind: 'text' },
+    address:           { label: 'Registered address', kind: 'text' },
+    bank_account:      { label: 'Bank account',      kind: 'id' },
+    bank_name:         { label: 'Bank name',         kind: 'name' },
+    ubo:               { label: 'Beneficial owners',  kind: 'text' },
+    coi_expiry:        { label: 'Insurance (COI) expiry', kind: 'date' },
+    soc2_expiry:       { label: 'SOC 2 report expiry', kind: 'date' },
+    sanctions_screened:{ label: 'Last screening',    kind: 'date' },
+    services:          { label: 'Services in scope',  kind: 'text' },
+    tier:              { label: 'Risk tier',          kind: 'text' }
+  };
+
+  var SYNONYMS = {
+    'legal name': 'legal_name', 'entity name': 'legal_name', 'company name': 'legal_name',
+    'vendor name': 'legal_name', 'supplier name': 'legal_name', 'registered name': 'legal_name',
+    'legal entity': 'legal_name', 'name of entity': 'legal_name',
+    'registration no': 'registration_no', 'registration number': 'registration_no',
+    'registration no.': 'registration_no', 'company number': 'registration_no',
+    'cin': 'registration_no', 'incorporation number': 'registration_no', 'company no': 'registration_no',
+    'tax id': 'tax_id', 'tax identification number': 'tax_id', 'gstin': 'tax_id', 'gst no': 'tax_id',
+    'gst number': 'tax_id', 'vat number': 'tax_id', 'vat no': 'tax_id', 'pan': 'tax_id',
+    'tax registration': 'tax_id', 'tin': 'tax_id',
+    'country': 'country', 'country of registration': 'country', 'jurisdiction': 'country',
+    'address': 'address', 'registered address': 'address', 'head office': 'address',
+    'business address': 'address',
+    'bank account': 'bank_account', 'account number': 'bank_account', 'account no': 'bank_account',
+    'beneficiary account': 'bank_account', 'iban': 'bank_account',
+    'bank name': 'bank_name', 'beneficiary bank': 'bank_name', 'bank': 'bank_name',
+    'ubo': 'ubo', 'beneficial owner': 'ubo', 'beneficial owners': 'ubo',
+    'beneficial ownership': 'ubo', 'ultimate beneficial owner': 'ubo', 'ownership': 'ubo',
+    'coi expiry': 'coi_expiry', 'insurance expiry': 'coi_expiry', 'policy expiry': 'coi_expiry',
+    'coverage expiry': 'coi_expiry', 'certificate of insurance expiry': 'coi_expiry',
+    'general liability expiry': 'coi_expiry', 'coi valid until': 'coi_expiry',
+    'soc2 expiry': 'soc2_expiry', 'observation period end': 'soc2_expiry',
+    'observation period': 'soc2_expiry', 'report period end': 'soc2_expiry',
+    'period end': 'soc2_expiry', 'soc2 report period end': 'soc2_expiry', 'soc 2 expiry': 'soc2_expiry', 'soc2 period end': 'soc2_expiry',
+    'iso expiry': 'soc2_expiry', 'certification expiry': 'soc2_expiry', 'soc 2 report expiry': 'soc2_expiry',
+    'sanctions screened': 'sanctions_screened', 'screening date': 'sanctions_screened',
+    'last screening': 'sanctions_screened', 'screening completed': 'sanctions_screened',
+    'last screened': 'sanctions_screened',
+    'services': 'services', 'scope of services': 'services', 'service description': 'services',
+    'scope': 'services', 'services in scope': 'services',
+    'tier': 'tier', 'risk tier': 'tier', 'inherent risk tier': 'tier'
+  };
+
+  var REQUIRED = {
+    '1': ['legal_name', 'registration_no', 'tax_id', 'country', 'address', 'bank_account',
+          'bank_name', 'coi_expiry', 'soc2_expiry', 'ubo', 'sanctions_screened', 'services'],
+    '2': ['legal_name', 'registration_no', 'tax_id', 'country', 'bank_account',
+          'bank_name', 'coi_expiry', 'ubo', 'sanctions_screened', 'services'],
+    '3': ['legal_name', 'registration_no', 'tax_id', 'country', 'bank_account',
+          'bank_name', 'coi_expiry', 'sanctions_screened', 'services']
+  };
+
+  var DEFAULT_RULES = {
+    certificateHorizonDays: 30,
+    screeningStalenessDays: 180,
+    bankChangeRequiresCallback: true,
+    requireEvidenceForChangedFields: true,
+    reviewDate: null // filled by caller
+  };
+
+  var SCOPE_RISK_TERMS = [
+    'personal data', 'data processing', 'cloud hosting', 'hosting', 'subcontract',
+    'offshore', 'payment processing', 'card data', 'customer data', 'production access',
+    'admin access', 'sub-processor'
+  ];
+
+  /* ---------- small helpers ---------- */
+
+  function normLoose(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  function normSpace(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function slug(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[.]/g, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+  }
+
+  function canonicalField(label) {
+    var k = String(label || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (SYNONYMS[k]) return SYNONYMS[k];
+    var s = slug(label);
+    if (FIELDS[s]) return s;
+    return null;
+  }
+
+  function isoDate(v) {
+    if (!v) return null;
+    var m = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = String(v).trim().match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    var months = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
+      jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
+    m = String(v).trim().toLowerCase().match(/^(\d{1,2})\s+([a-z]{3})[a-z]*\.?\s+(\d{4})$/);
+    if (m && months[m[2]]) return m[3] + '-' + months[m[2]] + '-' + ('0' + m[1]).slice(-2);
+    m = String(v).trim().toLowerCase().match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/);
+    if (m && months[m[1]]) return m[3] + '-' + months[m[1]] + '-' + ('0' + m[2]).slice(-2);
+    return null;
+  }
+
+  function datesIn(text) {
+    var out = [];
+    var re = /\d{4}-\d{2}-\d{2}|\d{1,2}[\/.]\d{1,2}[\/.]\d{4}|[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Za-z]{3,9}\.?\s+\d{4}/g;
+    var m;
+    while ((m = re.exec(String(text || ''))) !== null) {
+      var iso = isoDate(m[0].replace(/\s+/g, ' ').trim());
+      if (iso && out.indexOf(iso) === -1) out.push(iso);
+    }
+    return out;
+  }
+
+  function daysBetween(a, b) {
+    var A = Date.parse(a + 'T00:00:00Z'), B = Date.parse(b + 'T00:00:00Z');
+    if (isNaN(A) || isNaN(B)) return null;
+    return Math.round((B - A) / 86400000);
+  }
+
+  function dateVariants(iso) {
+    if (!iso) return [];
+    var p = iso.split('-');
+    var y = p[0], mo = p[1], d = p[2];
+    var names = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    var longNames = ['january', 'february', 'march', 'april', 'may', 'june', 'july',
+      'august', 'september', 'october', 'november', 'december'];
+    var mi = parseInt(mo, 10) - 1;
+    return [
+      y + '-' + mo + '-' + d,
+      d + '/' + mo + '/' + y,
+      d + '-' + mo + '-' + y,
+      d + '.' + mo + '.' + y,
+      d + ' ' + names[mi] + ' ' + y,
+      d + ' ' + longNames[mi] + ' ' + y,
+      names[mi] + ' ' + d + ', ' + y,
+      longNames[mi] + ' ' + parseInt(d, 10) + ', ' + y,
+      parseInt(d, 10) + ' ' + names[mi] + ' ' + y
+    ];
+  }
+
+  var ENTITY_TOKENS = {
+    'pvt ltd': 'pvtltd', 'pvt. ltd.': 'pvtltd', 'private limited': 'pvtltd',
+    'private ltd': 'pvtltd', 'pvt limited': 'pvtltd',
+    'ltd': 'ltd', 'limited': 'ltd', 'llp': 'llp', 'inc': 'inc', 'incorporated': 'inc',
+    'llc': 'llc', 'corp': 'corp', 'corporation': 'corp', 'plc': 'plc',
+    'pte ltd': 'pteltd', 'pte. ltd.': 'pteltd', 'gmbh': 'gmbh', 'bv': 'bv', 'sa': 'sa'
+  };
+
+  function entityKey(v) {
+    var s = String(v || '').toLowerCase()
+      .replace(/[.,]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    Object.keys(ENTITY_TOKENS).forEach(function (k) {
+      var re = new RegExp('(^|\\s)' + k.replace(/[.]/g, '\\.') + '(\\s|$)', 'g');
+      s = s.replace(re, ' ' + ENTITY_TOKENS[k] + ' ');
+    });
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  /* ---------- parsing ---------- */
+
+  function parseRecords(text) {
+    var order = [], fields = {};
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var raw = line;
+      var t = line.trim();
+      if (!t || t.charAt(0) === '#' || t.indexOf('//') === 0) return;
+      var idx = t.indexOf(':');
+      if (idx < 1) return;
+      var label = t.slice(0, idx).trim();
+      var value = t.slice(idx + 1).trim();
+      if (!value) return;
+      var key = canonicalField(label) || slug(label);
+      if (!key) return;
+      if (!fields[key]) order.push(key);
+      fields[key] = {
+        key: key,
+        label: (FIELDS[key] && FIELDS[key].label) || label,
+        value: value,
+        raw: raw.trim()
+      };
+    });
+    return { order: order, fields: fields };
+  }
+
+  function parseDocuments(text) {
+    var docs = [];
+    var current = null;
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var m = line.trim().match(/^(?:###|---)\s*(.+?)\s*(?:###|---)?$/);
+      var isHeader = m && (/^###/.test(line.trim()) || /^---/.test(line.trim()));
+      if (isHeader) {
+        if (current) docs.push(current);
+        current = { name: m[1].replace(/^[-#\s]+|[-#\s]+$/g, ''), lines: [] };
+        return;
+      }
+      if (!current) current = { name: 'pasted document', lines: [] };
+      current.lines.push(line);
+    });
+    if (current) docs.push(current);
+    return docs
+      .map(function (d) { return { name: d.name || 'pasted document', text: d.lines.join('\n') }; })
+      .filter(function (d) { return d.text.trim().length > 0; });
+  }
+
+  /* ---------- evidence ---------- */
+
+  function valueVariants(fieldKey, value) {
+    var kind = (FIELDS[fieldKey] && FIELDS[fieldKey].kind) || 'text';
+    var out = [String(value).trim()];
+    if (kind === 'date') {
+      var iso = isoDate(value);
+      if (iso) out = out.concat(dateVariants(iso));
+    }
+    return out;
+  }
+
+  function findEvidence(fieldKey, value, docs) {
+    var kind = (FIELDS[fieldKey] && FIELDS[fieldKey].kind) || 'text';
+    var variants = valueVariants(fieldKey, value);
+    var i, d, line, hit;
+    for (i = 0; i < docs.length; i++) {
+      d = docs[i];
+      var lines = d.text.split(/\r?\n/);
+      for (var li = 0; li < lines.length; li++) {
+        line = lines[li];
+        if (!line.trim()) continue;
+        for (var vi = 0; vi < variants.length; vi++) {
+          var target = normLoose(variants[vi]);
+          if (target.length < 2) continue;
+          if (kind === 'name' || kind === 'text') {
+            hit = textSpanHit(line, variants[vi], kind);
+          } else {
+            hit = normLoose(line).indexOf(target) !== -1;
+          }
+          if (hit) {
+            return { found: true, doc: d.name, quote: line.trim(), line: li + 1 };
+          }
+        }
+      }
+    }
+    return { found: false, doc: null, quote: null, line: null };
+  }
+
+  function tokensOf(s) {
+    return entityKey(s).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(function (t) { return t.length > 1; });
+  }
+
+  function textSpanHit(line, value, kind) {
+    var want = tokensOf(value);
+    if (!want.length) return false;
+    var have = tokensOf(line);
+    var hits = want.filter(function (t) { return have.indexOf(t) !== -1; }).length;
+    return hits / want.length >= 0.8;
+  }
+
+  function findContradiction(fieldKey, value, docs) {
+    var claimed = normLoose(value);
+    var out = null;
+    docs.forEach(function (d) {
+      if (out) return;
+      d.text.split(/\r?\n/).forEach(function (line, i) {
+        if (out) return;
+        var m = line.trim().match(/^([A-Za-z][A-Za-z0-9 /&().#-]{2,42})\s*[:=]\s*(.+)$/);
+        if (!m) return;
+        var mapped = canonicalField(m[1]);
+        if (mapped !== fieldKey) return;
+        var docVal = m[2].trim();
+        if (!docVal) return;
+        var dv = normLoose(docVal);
+        if (!dv || !claimed) return;
+        var kind = (FIELDS[fieldKey] && FIELDS[fieldKey].kind) || 'text';
+        if (kind === 'date') {
+          var a = isoDate(docVal), b = isoDate(value);
+          if (a && b && a !== b) {
+            out = { doc: d.name, quote: line.trim(), docValue: docVal, line: i + 1 };
+          }
+          return;
+        }
+        if (kind === 'name') {
+          if (entityKey(docVal) !== entityKey(value)) {
+            out = { doc: d.name, quote: line.trim(), docValue: docVal, line: i + 1 };
+          }
+          return;
+        }
+        if (dv.indexOf(claimed) === -1 && claimed.indexOf(dv) === -1) {
+          out = { doc: d.name, quote: line.trim(), docValue: docVal, line: i + 1 };
+        }
+      });
+    });
+    return out;
+  }
+
+  /* ---------- diff ---------- */
+
+  function sameValue(key, a, b) {
+    var kind = (FIELDS[key] && FIELDS[key].kind) || 'text';
+    if (kind === 'date') {
+      var ia = isoDate(a), ib = isoDate(b);
+      if (ia && ib) return ia === ib;
+    }
+    if (kind === 'name') return entityKey(a) === entityKey(b);
+    return normLoose(a) === normLoose(b);
+  }
+
+  function diff(prior, next) {
+    var changes = [];
+    next.order.forEach(function (key) {
+      var before = prior.fields[key];
+      var after = next.fields[key];
+      if (!before) {
+        changes.push({ key: key, label: after.label, from: null, to: after.value, status: 'added' });
+        return;
+      }
+      if (!sameValue(key, before.value, after.value)) {
+        changes.push({ key: key, label: after.label, from: before.value, to: after.value, status: 'changed' });
+      }
+    });
+    prior.order.forEach(function (key) {
+      if (!next.fields[key]) {
+        changes.push({ key: key, label: prior.fields[key].label, from: prior.fields[key].value, to: null, status: 'removed' });
+      }
+    });
+    return changes;
+  }
+
+  /* ---------- rules ---------- */
+
+  function money2(n) { return Math.round(n * 100) / 100; }
+
+  function runChecks(input) {
+    var prior = parseRecords(input.priorText);
+    var next = parseRecords(input.nextText);
+    var docs = parseDocuments(input.docsText);
+    var rules = Object.assign({}, DEFAULT_RULES, input.rules || {});
+    var reviewDate = input.reviewDate || rules.reviewDate || '2026-12-18';
+    var tier = String(input.tier || (next.fields.tier && next.fields.tier.value) || '2').trim();
+    var reasons = [];
+    var changes = diff(prior, next);
+    var evidenceRows = [];
+    var seen = {};
+
+    function add(code, severity, fieldKey, title, detail, ev) {
+      if (seen[code + '|' + (fieldKey || '')]) return;
+      seen[code + '|' + (fieldKey || '')] = true;
+      reasons.push({
+        code: code,
+        severity: severity,
+        field: fieldKey || null,
+        title: title,
+        detail: detail,
+        evidence: ev || null
+      });
+    }
+
+    /* evidence + contradiction for every field in the new submission */
+    next.order.forEach(function (key) {
+      var f = next.fields[key];
+      var changed = changes.some(function (c) { return c.key === key; });
+      var priorVal = prior.fields[key] ? prior.fields[key].value : null;
+      var ev = findEvidence(key, f.value, docs);
+      var contra = findContradiction(key, f.value, docs);
+      evidenceRows.push({
+        key: key,
+        label: f.label,
+        prior: priorVal,
+        next: f.value,
+        changed: changed,
+        evidence: ev,
+        contradiction: contra
+      });
+    });
+
+    /* EV-02 contradictions first: they are the most serious */
+    evidenceRows.forEach(function (row) {
+      if (row.contradiction) {
+        add('EV-02', 'hold', row.key,
+          'Submission contradicts an attached document',
+          row.label + ' is submitted as "' + row.next + '" but ' + row.contradiction.doc +
+          ' says "' + row.contradiction.docValue + '". Resolve which is correct before any approval.',
+          { doc: row.contradiction.doc, quote: row.contradiction.quote });
+      }
+    });
+
+    /* payment and identity changes */
+    var byKey = {};
+    changes.forEach(function (c) { byKey[c.key] = c; });
+
+    if (byKey.bank_account && rules.bankChangeRequiresCallback) {
+      add('BNK-01', 'hold', 'bank_account',
+        'Bank account changed',
+        'Account moved from ' + (byKey.bank_account.from || 'none') + ' to ' + byKey.bank_account.to +
+        '. Payment-instruction fraud is the top loss vector in vendor files: verify by call-back to a contact you already hold, never to the number or address in the change request.',
+        null);
+    }
+    if (byKey.bank_name) {
+      add('BNK-02', 'hold', 'bank_name',
+        'Bank name changed',
+        'Beneficiary bank moved from ' + byKey.bank_name.from + ' to ' + byKey.bank_name.to +
+        '. Treat as part of the same verification as BNK-01.',
+        null);
+    }
+    if (byKey.legal_name) {
+      add('ENT-01', 'hold', 'legal_name',
+        'Legal entity name changed',
+        'Name moved from "' + byKey.legal_name.from + '" to "' + byKey.legal_name.to +
+        '". A name change can be a rebrand, a merger or an assignment to a different entity. Confirm which, and re-run sanctions and UBO screening on the new entity.',
+        null);
+    }
+    if (byKey.registration_no) {
+      add('ENT-02', 'hold', 'registration_no',
+        'Registration number changed',
+        'Registration moved from ' + byKey.registration_no.from + ' to ' + byKey.registration_no.to +
+        '. A new registration number means a different legal person unless the registry shows a continuation.',
+        null);
+    }
+    if (byKey.tax_id) {
+      add('ENT-03', 'hold', 'tax_id',
+        'Tax ID changed',
+        'Tax ID moved from ' + byKey.tax_id.from + ' to ' + byKey.tax_id.to + '. Check the tax certificate against the registry record.',
+        null);
+    }
+    if (byKey.ubo) {
+      add('UBO-01', 'hold', 'ubo',
+        'Beneficial ownership changed',
+        'Ownership moved from "' + byKey.ubo.from + '" to "' + byKey.ubo.to +
+        '". New owners are new screening subjects: sanctions, PEP and adverse media need re-running on every new name.',
+        null);
+    }
+    if (byKey.country) {
+      add('GEO-01', 'hold', 'country',
+        'Country of registration changed',
+        'Country moved from ' + byKey.country.from + ' to ' + byKey.country.to + '. Re-tier before the next approval.',
+        null);
+    }
+    if (byKey.address) {
+      add('ADR-01', 'request', 'address',
+        'Registered address changed',
+        'Address moved from "' + byKey.address.from + '" to "' + byKey.address.to +
+        '". Request a registry extract or utility document showing the new address.',
+        null);
+    }
+
+    /* certificates and screening freshness */
+    Object.keys(FIELDS).forEach(function (key) {
+      if (!/_expiry$/.test(key)) return;
+      var f = next.fields[key];
+      if (!f) return;
+      var iso = isoDate(f.value);
+      if (!iso) {
+        add('CERT-03', 'request', key, 'Certificate date is not readable',
+          f.label + ' reads "' + f.value + '", which is not a date the engine can check. Ask for the certificate itself.', null);
+        return;
+      }
+      var toExpiry = daysBetween(reviewDate, iso);
+      if (toExpiry < 0) {
+        add('CERT-01', 'hold', key, 'Certificate already expired',
+          f.label + ' expired on ' + iso + ', ' + Math.abs(toExpiry) + ' days before this review (' + reviewDate + ').', null);
+      } else if (toExpiry < rules.certificateHorizonDays) {
+        add('CERT-02', 'request', key, 'Certificate expires inside the review horizon',
+          f.label + ' runs out on ' + iso + ', ' + toExpiry + ' days from ' + reviewDate +
+          '. A renewal has to cover the next period before this packet closes.', null);
+      }
+    });
+
+    if (next.fields.sanctions_screened) {
+      var screened = isoDate(next.fields.sanctions_screened.value);
+      if (screened) {
+        var age = daysBetween(screened, reviewDate);
+        if (age > rules.screeningStalenessDays) {
+          add('SCR-01', 'request', 'sanctions_screened', 'Screening is stale',
+            'Last screening was ' + screened + ', ' + age + ' days before this review. The policy window is ' +
+            rules.screeningStalenessDays + ' days, so re-screen before the decision.', null);
+        }
+      }
+    }
+
+    /* a bank change is only evidenced by the bank itself, not by the request email */
+    if (byKey.bank_account || byKey.bank_name) {
+      var issuerPattern = /bank[\s_-]*letter|bank[\s_-]*confirmation|bank[\s_-]*statement|cancelled[\s_-]*cheque|check[\s_-]*copy|swift|ifsc[\s_-]*letter/i;
+      var issuerDocs = docs.filter(function (d) { return issuerPattern.test(d.name); });
+      var issuerEvidence = null;
+      ['bank_account', 'bank_name'].forEach(function (k) {
+        if (issuerEvidence || !byKey[k] || !next.fields[k]) return;
+        var e = findEvidence(k, next.fields[k].value, issuerDocs);
+        if (e.found) issuerEvidence = e;
+      });
+      if (!issuerEvidence) {
+        add('BNK-03', 'hold', 'bank_account',
+          'Bank change has no bank-issued confirmation',
+          'The only support for the new account is not from the bank. A request email, invoice or letterhead from the vendor does not verify an account: payment fraud arrives as exactly that.',
+          null);
+      }
+    }
+
+    /* evidence for changed fields */
+    if (rules.requireEvidenceForChangedFields) {
+      evidenceRows.forEach(function (row) {
+        if (!row.changed) return;
+        if (row.key === 'services' || row.key === 'tier') return;
+        if (row.contradiction) return;
+        if (row.evidence && row.evidence.found) return;
+        add('EV-01', 'request', row.key, 'Changed value has no supporting document',
+          row.label + ' was changed to "' + row.next + '" but no attached document contains that value. ' +
+          'Request the source document from the vendor.', null);
+      });
+    }
+
+    /* required fields for the tier */
+    (REQUIRED[tier] || REQUIRED['2']).forEach(function (key) {
+      if (!next.fields[key]) {
+        add('REQ-01', 'request', key, 'Required field missing for tier ' + tier,
+          (FIELDS[key] ? FIELDS[key].label : key) + ' is required for a tier ' + tier +
+          ' third party and is not in the submission.', null);
+      }
+    });
+
+    /* duplicate identifiers inside the queue */
+    (input.queue || []).forEach(function (other) {
+      if (!other || other.vendor === input.vendor) return;
+      ['registration_no', 'tax_id'].forEach(function (key) {
+        var mine = next.fields[key], theirs = other.fields && other.fields[key];
+        if (!mine || !theirs) return;
+        if (normLoose(mine.value) && normLoose(mine.value) === normLoose(theirs.value)) {
+          add('DUP-01', 'hold', key, 'Identifier shared with another third party in the queue',
+            (FIELDS[key] ? FIELDS[key].label : key) + ' ' + mine.value + ' also appears on ' + other.vendor +
+            '. Duplicate records split risk history; merge or confirm before approving.', null);
+        }
+      });
+    });
+
+    /* scope drift */
+    if (next.fields.services) {
+      var priorServices = normSpace(prior.fields.services ? prior.fields.services.value : '');
+      var newServices = normSpace(next.fields.services.value);
+      var added = SCOPE_RISK_TERMS.filter(function (t) {
+        return newServices.indexOf(t) !== -1 && priorServices.indexOf(t) === -1;
+      });
+      if (added.length) {
+        add('SCOPE-01', 'request', 'services', 'Scope now touches a new risk domain',
+          'The submission adds ' + added.join(', ') + '. That usually needs a data processing addendum, ' +
+          'a security questionnaire or a sub-processor list, and it may move the tier.', null);
+      }
+    }
+
+    var holds = reasons.filter(function (r) { return r.severity === 'hold'; });
+    var requests = reasons.filter(function (r) { return r.severity === 'request'; });
+    var decision = holds.length ? 'HOLD' : (requests.length ? 'REQUEST_EVIDENCE' : 'AUTO_CLEAR');
+
+    var packet = {
+      engineVersion: ENGINE_VERSION,
+      vendor: input.vendor || 'Unnamed third party',
+      tier: tier,
+      reviewDate: reviewDate,
+      decision: decision,
+      reasons: reasons,
+      changes: changes,
+      evidenceRows: evidenceRows,
+      docs: docs.map(function (d) { return d.name; }),
+      prior: prior,
+      next: next,
+      rules: rules,
+      counts: {
+        changed: changes.length,
+        holds: holds.length,
+        requests: requests.length,
+        unsupported: evidenceRows.filter(function (r) { return r.changed && !(r.evidence && r.evidence.found); }).length
+      }
+    };
+    packet.requestDraft = vendorRequestDraft(packet);
+    packet.audit = auditLine(packet);
+    return packet;
+  }
+
+  /* ---------- outputs ---------- */
+
+  function vendorRequestDraft(packet) {
+    var items = packet.reasons.filter(function (r) { return r.severity !== 'note'; });
+    var lines = [];
+    lines.push('Subject: ' + packet.vendor + ' — items needed to close your ' + packet.reviewDate + ' reassessment');
+    lines.push('');
+    lines.push('Hello,');
+    lines.push('');
+    if (!items.length) {
+      lines.push('Your reassessment is complete on our side and needs nothing further from you. We will confirm the outcome separately.');
+      return lines.join('\n');
+    }
+    lines.push('We are closing the reassessment dated ' + packet.reviewDate + '. To finish it we need the following from you:');
+    lines.push('');
+    items.forEach(function (r, i) {
+      var ask = requestFor(r);
+      lines.push((i + 1) + '. ' + ask);
+    });
+    lines.push('');
+    if (packet.reasons.some(function (r) { return /^BNK-0/.test(r.code); })) {
+      lines.push('Banking changes are never actioned from an email. We will call the contact we already hold to confirm, so please do not send new account details in this thread.');
+      lines.push('');
+    }
+    lines.push('Please send each item from the issuing party or your authorised signatory, quoting the reference above. If any of this is wrong on our side, tell us and we will correct the record.');
+    lines.push('');
+    lines.push('Thanks,');
+    return lines.join('\n');
+  }
+
+  function requestFor(r) {
+    var map = {
+      'BNK-01': 'Confirmation of the new bank account on the bank\'s own letterhead or a cancelled cheque, plus a named person we can call to verify it.',
+      'BNK-02': 'A bank letter naming the beneficiary bank, alongside the account confirmation.',
+      'BNK-03': 'A bank letter or cancelled cheque issued by the bank itself, showing the beneficiary name and the new account number.',
+      'ENT-01': 'A registry extract or certificate showing the current legal name and, if the name changed, the document that records the change.',
+      'ENT-02': 'A registry extract showing the current registration number.',
+      'ENT-03': 'The current tax registration certificate.',
+      'UBO-01': 'An ownership chart or register of members showing the current beneficial owners, dated and signed.',
+      'GEO-01': 'The registration document for the new country of incorporation.',
+      'ADR-01': 'A registry extract or utility bill showing the registered address.',
+      'CERT-01': 'A current certificate: the one on file expired before this review.',
+      'CERT-02': 'A renewed certificate covering the next review period.',
+      'CERT-03': 'A legible copy of the certificate, with the expiry date visible.',
+      'SCR-01': 'Nothing from you: we re-run screening on our side before the decision.',
+      'EV-01': 'A document that shows the value you submitted, from the party that issued it.',
+      'EV-02': 'A correction or the authoritative document, because the submission and the attached document disagree.',
+      'REQ-01': 'The field marked missing in the submission form.',
+      'DUP-01': 'Confirmation of your registered entity details so we can resolve a duplicate record on our side.',
+      'SCOPE-01': 'A description of the added scope, plus your data processing addendum or security questionnaire if personal data is involved.'
+    };
+    return map[r.code] || r.title;
+  }
+
+  function auditLine(packet) {
+    return {
+      packet_id: 'PKT-' + String(packet.vendor || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') +
+        '-' + packet.reviewDate,
+      vendor: packet.vendor,
+      tier: packet.tier,
+      review_date: packet.reviewDate,
+      engine: 'exception-ledger/' + packet.engineVersion,
+      decision: packet.decision,
+      reason_codes: packet.reasons.map(function (r) { return r.code; }),
+      evidence_refs: packet.evidenceRows
+        .filter(function (r) { return r.evidence && r.evidence.found; })
+        .map(function (r) { return { field: r.key, doc: r.evidence.doc, line: r.evidence.line }; }),
+      changed_fields: packet.changes.map(function (c) { return c.key; }),
+      unsupported_changes: packet.evidenceRows
+        .filter(function (r) { return r.changed && !(r.evidence && r.evidence.found); })
+        .map(function (r) { return r.key; })
+    };
+  }
+
+  /* ---------- metrics over recorded decisions ---------- */
+
+  function computeMetrics(log) {
+    var rows = Array.isArray(log) ? log : [];
+    var byDecision = { AUTO_CLEAR: 0, REQUEST_EVIDENCE: 0, HOLD: 0 };
+    var byRule = {};
+    var overrides = 0;
+    rows.forEach(function (entry) {
+      byDecision[entry.recommendation] = (byDecision[entry.recommendation] || 0) + 1;
+      (entry.reasonCodes || []).forEach(function (code) {
+        byRule[code] = byRule[code] || { code: code, packets: 0, overrides: 0 };
+        byRule[code].packets++;
+        if (entry.override && (entry.overrideCodes || []).indexOf(code) !== -1) byRule[code].overrides++;
+      });
+      if (entry.override) overrides++;
+    });
+    var total = rows.length;
+    var ruleRows = Object.keys(byRule).map(function (code) {
+      var r = byRule[code];
+      return {
+        code: code,
+        packets: r.packets,
+        overrides: r.overrides,
+        overrideRate: r.packets ? r.overrides / r.packets : 0
+      };
+    }).sort(function (a, b) { return b.packets - a.packets; });
+    var noisy = ruleRows.filter(function (r) { return r.packets >= 3 && r.overrideRate >= 0.34; });
+    var reasonsPerPacket = rows.map(function (e) { return (e.reasonCodes || []).length; });
+    reasonsPerPacket.sort(function (a, b) { return a - b; });
+    var median = reasonsPerPacket.length
+      ? reasonsPerPacket[Math.floor((reasonsPerPacket.length - 1) / 2)]
+      : 0;
+    return {
+      total: total,
+      autoClear: byDecision.AUTO_CLEAR,
+      requestEvidence: byDecision.REQUEST_EVIDENCE,
+      hold: byDecision.HOLD,
+      autoClearRate: total ? byDecision.AUTO_CLEAR / total : 0,
+      overrideRate: total ? overrides / total : 0,
+      medianReasons: median,
+      ruleRows: ruleRows,
+      noisyRules: noisy
+    };
+  }
+
+  /* ---------- extraction evaluation ---------- */
+
+  function extractFromDocs(docs) {
+    var found = {};
+    docs.forEach(function (d) {
+      d.text.split(/\r?\n/).forEach(function (line) {
+        var m = line.trim().match(/^([A-Za-z][A-Za-z0-9 /&().#-]{2,42})\s*[:=]\s*(.+)$/);
+        if (!m) return;
+        var key = canonicalField(m[1]);
+        if (!key || found[key]) return;
+        found[key] = { value: m[2].trim(), doc: d.name, quote: line.trim() };
+      });
+    });
+    return found;
+  }
+
+  function evaluateExtraction(expectedText, docsText) {
+    var expected = parseRecords(expectedText);
+    var docs = parseDocuments(docsText);
+    var got = extractFromDocs(docs);
+    var rows = [];
+    var tp = 0, fp = 0, fn = 0;
+    expected.order.forEach(function (key) {
+      var exp = expected.fields[key].value;
+      var act = got[key] ? got[key].value : null;
+      var ok = act != null && sameValue(key, exp, act);
+      if (ok) tp++; else fn++;
+      rows.push({ key: key, label: expected.fields[key].label, expected: exp, extracted: act, match: ok });
+    });
+    Object.keys(got).forEach(function (key) {
+      if (!expected.fields[key]) {
+        fp++;
+        rows.push({ key: key, label: (FIELDS[key] && FIELDS[key].label) || key, expected: null, extracted: got[key].value, match: false });
+      }
+    });
+    var precision = (tp + fp) ? tp / (tp + fp) : 0;
+    var recall = (tp + fn) ? tp / (tp + fn) : 0;
+    return {
+      rows: rows,
+      tp: tp, fp: fp, fn: fn,
+      precision: precision,
+      recall: recall,
+      f1: (precision + recall) ? 2 * precision * recall / (precision + recall) : 0
+    };
+  }
+
+  /* ---------- model output gate ---------- */
+
+  function validateModelOutput(outputText, docsText) {
+    var docs = parseDocuments(docsText);
+    var haystack = docs.map(function (d) { return normSpace(d.text); }).join(' \u0001 ');
+    var parsed;
+    try {
+      parsed = JSON.parse(outputText);
+    } catch (e) {
+      return { ok: false, error: 'Output is not valid JSON: ' + e.message, accepted: [], rejected: [] };
+    }
+    var items = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.fields) ? parsed.fields : null);
+    if (!items) return { ok: false, error: 'Expected an array of fields, or an object with a "fields" array.', accepted: [], rejected: [] };
+    var accepted = [], rejected = [];
+    items.forEach(function (item, i) {
+      var problems = [];
+      if (!item || typeof item !== 'object') { rejected.push({ index: i, item: item, reasons: ['not an object'] }); return; }
+      if (!item.field || typeof item.field !== 'string') problems.push('missing field name');
+      if (item.value == null || String(item.value).trim() === '') problems.push('missing value');
+      if (!item.quote || typeof item.quote !== 'string') problems.push('missing quote');
+      if (!problems.length) {
+        var key = canonicalField(item.field) || slug(item.field);
+        var kind = (FIELDS[key] && FIELDS[key].kind) || 'text';
+        var q = normSpace(item.quote);
+        if (q.length < 3) problems.push('quote is too short to verify');
+        else if (haystack.indexOf(q) === -1) problems.push('quote does not appear verbatim in the attached documents');
+        else if (kind === 'date') {
+          var wanted = isoDate(item.value);
+          var printed = datesIn(item.quote);
+          if (!wanted) problems.push('value is not a readable date');
+          else if (printed.indexOf(wanted) === -1) problems.push('the date in the quote does not match the value');
+        } else if (normLoose(item.quote).indexOf(normLoose(item.value)) === -1) {
+          problems.push('value is not inside the quoted span');
+        }
+        if (!problems.length && !FIELDS[key]) problems.push('field name is not in the schema');
+      }
+      if (problems.length) rejected.push({ index: i, item: item, reasons: problems });
+      else accepted.push({ index: i, item: item, key: canonicalField(item.field) || slug(item.field) });
+    });
+    return {
+      ok: true,
+      accepted: accepted,
+      rejected: rejected,
+      acceptanceRate: items.length ? accepted.length / items.length : 0
+    };
+  }
+
+  var EXTRACTION_PROMPT = [
+    'You extract fields from third-party vendor documents for a risk review.',
+    'Return JSON only: an array of objects, each with "field", "value", "quote", "doc".',
+    '',
+    'Rules:',
+    '1. "quote" must be copied character for character from the document, long enough to identify the fact on its own.',
+    '2. "value" must appear inside "quote". If you cannot quote it, do not return the field.',
+    '3. Use only the field names in the schema. Never infer, normalise or complete a value.',
+    '4. If two documents disagree, return both entries and let the review step adjudicate.',
+    '5. Dates: return the value exactly as printed. The engine normalises them.',
+    '',
+    'Schema fields: legal_name, registration_no, tax_id, country, address, bank_account,',
+    'bank_name, ubo, coi_expiry, soc2_expiry, sanctions_screened, services, tier.',
+    '',
+    'A field with no verbatim quote is worse than a missing field: it puts an unsupported fact',
+    'in front of a reviewer who will trust it.'
+  ].join('\n');
+
+  var api = {
+    ENGINE_VERSION: ENGINE_VERSION,
+    FIELDS: FIELDS,
+    REQUIRED: REQUIRED,
+    DEFAULT_RULES: DEFAULT_RULES,
+    EXTRACTION_PROMPT: EXTRACTION_PROMPT,
+    normLoose: normLoose,
+    normSpace: normSpace,
+    slug: slug,
+    canonicalField: canonicalField,
+    isoDate: isoDate,
+    daysBetween: daysBetween,
+    dateVariants: dateVariants,
+    datesIn: datesIn,
+    entityKey: entityKey,
+    parseRecords: parseRecords,
+    parseDocuments: parseDocuments,
+    findEvidence: findEvidence,
+    findContradiction: findContradiction,
+    diff: diff,
+    sameValue: sameValue,
+    runChecks: runChecks,
+    vendorRequestDraft: vendorRequestDraft,
+    auditLine: auditLine,
+    computeMetrics: computeMetrics,
+    evaluateExtraction: evaluateExtraction,
+    validateModelOutput: validateModelOutput,
+    extractFromDocs: extractFromDocs
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.EL = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Synthetic fixtures.
+ * These exist only so the checks can be seen running and so the test suite has
+ * stable inputs. They are not real vendor data and the app labels them as synthetic.
+ * Real use starts from the reviewer's own record, submission and documents.
+ */
+(function (root) {
+  'use strict';
+
+  var FIXTURES = [
+    {
+      id: 'verdant',
+      vendor: 'Verdant Labs Private Limited',
+      tier: '1',
+      reviewDate: '2026-12-18',
+      note: 'Annual reassessment, nothing material changed',
+      priorText: [
+        'legal_name: Verdant Labs Private Limited',
+        'registration_no: U72200KA2018PTC098765',
+        'tax_id: AAACV1234K',
+        'country: India',
+        'address: 4th Floor, Prestige Atrium, Bengaluru 560001',
+        'bank_account: 8821',
+        'bank_name: ICICI Bank',
+        'coi_expiry: 2027-03-31',
+        'soc2_expiry: 2027-02-28',
+        'ubo: A. Nair 70%; P. Rao 30%',
+        'sanctions_screened: 2026-10-02',
+        'services: Application maintenance and testing support',
+        'tier: 1'
+      ].join('\n'),
+      nextText: [
+        'legal_name: Verdant Labs Private Limited',
+        'registration_no: U72200KA2018PTC098765',
+        'tax_id: AAACV1234K',
+        'country: India',
+        'address: 4th Floor, Prestige Atrium, Bengaluru 560001',
+        'bank_account: 8821',
+        'bank_name: ICICI Bank',
+        'coi_expiry: 2027-03-31',
+        'soc2_expiry: 2027-02-28',
+        'ubo: A. Nair 70%; P. Rao 30%',
+        'sanctions_screened: 2026-10-02',
+        'services: Application maintenance and testing support',
+        'tier: 1'
+      ].join('\n'),
+      docsText: [
+        '### mca-registry-extract.txt',
+        'Registrar of Companies, Karnataka',
+        'Company name: Verdant Labs Private Limited',
+        'Registration number: U72200KA2018PTC098765',
+        'Registered office: 4th Floor, Prestige Atrium, Bengaluru 560001',
+        'Status: Active',
+        '',
+        '### gst-certificate.txt',
+        'GSTIN: AAACV1234K',
+        'Legal name: Verdant Labs Private Limited',
+        'Trade name: Verdant Labs',
+        'Country: India',
+        '',
+        '### coi-2026.pdf',
+        'Certificate of Insurance',
+        'Insurer: New India Assurance',
+        'Policy expiry: 31/03/2027',
+        'General liability limit: INR 20,000,000',
+        '',
+        '### soc2-report-2026.txt',
+        'SOC 2 Type II report',
+        'Observation period end: February 28, 2027',
+        'Auditor: BDO India',
+        '',
+        '### bank-letter.txt',
+        'ICICI Bank, Koramangala branch',
+        'Account number: 8821',
+        'Beneficiary: Verdant Labs Private Limited',
+        '',
+        '### screening-memo.txt',
+        'Sanctions screened: 2026-10-02',
+        'Lists: OFAC SDN, EU consolidated, UN, India MHA UAPA',
+        'Result: no match',
+        'Beneficial owners reviewed: A. Nair 70%, P. Rao 30%'
+      ].join('\n')
+    },
+    {
+      id: 'northwind',
+      vendor: 'Northwind Components Pvt Ltd',
+      tier: '2',
+      reviewDate: '2026-12-18',
+      note: 'Insurance renewal landed inside the review window, address changed without a document',
+      priorText: [
+        'legal_name: Northwind Components Pvt Ltd',
+        'registration_no: U28999MH2019PTC112233',
+        'tax_id: AACCN7788L',
+        'country: India',
+        'address: Plot 14, MIDC Industrial Area, Pune 411019',
+        'bank_account: 5510',
+        'bank_name: HDFC Bank',
+        'coi_expiry: 2026-12-31',
+        'ubo: R. Mehta 62%; S. Iyer 38%',
+        'sanctions_screened: 2026-08-11',
+        'services: Precision component assembly',
+        'tier: 2'
+      ].join('\n'),
+      nextText: [
+        'legal_name: Northwind Components Pvt Ltd',
+        'registration_no: U28999MH2019PTC112233',
+        'tax_id: AACCN7788L',
+        'country: India',
+        'address: Plot 22, Chakan Industrial Area, Pune 410501',
+        'bank_account: 5510',
+        'bank_name: HDFC Bank',
+        'coi_expiry: 2027-01-07',
+        'ubo: R. Mehta 62%; S. Iyer 38%',
+        'sanctions_screened: 2026-08-11',
+        'services: Precision component assembly',
+        'tier: 2'
+      ].join('\n'),
+      docsText: [
+        '### coi-renewal.pdf',
+        'Certificate of Insurance',
+        'Insurer: HDFC Ergo',
+        'Policy expiry: 07/01/2027',
+        'General liability limit: INR 10,000,000',
+        '',
+        '### gst-certificate.txt',
+        'GSTIN: AACCN7788L',
+        'Legal name: Northwind Components Pvt Ltd',
+        '',
+        '### screening-memo.txt',
+        'Sanctions screened: 2026-08-11',
+        'Result: no match'
+      ].join('\n')
+    },
+    {
+      id: 'helios',
+      vendor: 'Helios Field Services LLP',
+      tier: '2',
+      reviewDate: '2026-12-18',
+      note: 'Bank details changed in the submission, backed only by an email',
+      priorText: [
+        'legal_name: Helios Field Services LLP',
+        'registration_no: AAB-4412',
+        'tax_id: AAEFH9911M',
+        'country: India',
+        'address: 8 Ashoka Road, New Delhi 110001',
+        'bank_account: 4471',
+        'bank_name: HDFC Bank',
+        'coi_expiry: 2027-06-30',
+        'ubo: K. Bhatia 55%; M. Sethi 45%',
+        'sanctions_screened: 2026-09-19',
+        'services: Field service engineers for on-site maintenance',
+        'tier: 2'
+      ].join('\n'),
+      nextText: [
+        'legal_name: Helios Field Services LLP',
+        'registration_no: AAB-4412',
+        'tax_id: AAEFH9911M',
+        'country: India',
+        'address: 8 Ashoka Road, New Delhi 110001',
+        'bank_account: 9917',
+        'bank_name: Kotak Mahindra Bank',
+        'coi_expiry: 2027-06-30',
+        'ubo: K. Bhatia 55%; M. Sethi 45%',
+        'sanctions_screened: 2026-09-19',
+        'services: Field service engineers for on-site maintenance',
+        'tier: 2'
+      ].join('\n'),
+      docsText: [
+        '### vendor-email.txt',
+        'From: accounts@heliosfieldservices.example',
+        'Subject: Updated bank details',
+        'Please update our bank account number: 9917',
+        'Bank name: Kotak Mahindra Bank',
+        'Regards, Accounts Team',
+        '',
+        '### gst-certificate.txt',
+        'GSTIN: AAEFH9911M',
+        'Legal name: Helios Field Services LLP',
+        '',
+        '### screening-memo.txt',
+        'Sanctions screened: 2026-09-19',
+        'Result: no match'
+      ].join('\n')
+    },
+    {
+      id: 'cobalt',
+      vendor: 'Cobalt Analytics Pvt Ltd',
+      tier: '1',
+      reviewDate: '2026-12-18',
+      note: 'Legal name, ownership, certification date and scope all moved at once',
+      priorText: [
+        'legal_name: Cobalt Analytics Pvt Ltd',
+        'registration_no: U62099DL2020PTC334455',
+        'tax_id: AAICC4455P',
+        'country: India',
+        'address: 12 Nehru Place, New Delhi 110019',
+        'bank_account: 7702',
+        'bank_name: Axis Bank',
+        'coi_expiry: 2027-05-31',
+        'soc2_expiry: 2026-12-31',
+        'ubo: V. Sharma 100%',
+        'sanctions_screened: 2026-06-01',
+        'services: Dashboard development and reporting support',
+        'tier: 1'
+      ].join('\n'),
+      nextText: [
+        'legal_name: Cobalt Analytics Limited',
+        'registration_no: U62099DL2020PTC334455',
+        'tax_id: AAICC4455P',
+        'country: India',
+        'address: 12 Nehru Place, New Delhi 110019',
+        'bank_account: 7702',
+        'bank_name: Axis Bank',
+        'coi_expiry: 2027-05-31',
+        'soc2_expiry: 2026-12-31',
+        'ubo: V. Sharma 60%; T. Global Holdings 40%',
+        'sanctions_screened: 2026-06-01',
+        'services: Dashboard development, cloud hosting of reports and personal data processing',
+        'tier: 1'
+      ].join('\n'),
+      docsText: [
+        '### soc2-report-2026.txt',
+        'SOC 2 Type II report',
+        'Observation period end: 2026-09-30',
+        'Auditor: Grant Thornton',
+        '',
+        '### gst-certificate.txt',
+        'GSTIN: AAICC4455P',
+        'Legal name: Cobalt Analytics Pvt Ltd',
+        '',
+        '### screening-memo.txt',
+        'Sanctions screened: 2026-06-01',
+        'Result: no match',
+        'Beneficial owners reviewed: V. Sharma 100%'
+      ].join('\n')
+    }
+  ];
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = FIXTURES;
+  else root.EL_FIXTURES = FIXTURES;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Test suite for the review engine. Runs in the browser (QA tab) and in node. */
+(function (root) {
+  'use strict';
+
+  function runTests(EL, FIXTURES) {
+    var results = [];
+    function t(name, fn) {
+      try {
+        var r = fn();
+        if (r === false) results.push({ name: name, pass: false, detail: 'returned false' });
+        else results.push({ name: name, pass: true });
+      } catch (e) {
+        results.push({ name: name, pass: false, detail: e && e.message ? e.message : String(e) });
+      }
+    }
+    function eq(a, b, msg) {
+      var sa = JSON.stringify(a), sb = JSON.stringify(b);
+      if (sa !== sb) throw new Error((msg || 'expected') + ': ' + sa + ' !== ' + sb);
+    }
+    function ok(v, msg) { if (!v) throw new Error(msg || 'expected truthy, got ' + v); }
+    function fx(id) {
+      var f = FIXTURES.filter(function (x) { return x.id === id; })[0];
+      if (!f) throw new Error('fixture missing: ' + id);
+      return f;
+    }
+    function run(f, overrides) {
+      var o = overrides || {};
+      return EL.runChecks({
+        vendor: f.vendor,
+        tier: f.tier,
+        reviewDate: f.reviewDate,
+        priorText: o.priorText != null ? o.priorText : f.priorText,
+        nextText: o.nextText != null ? o.nextText : f.nextText,
+        docsText: o.docsText != null ? o.docsText : f.docsText,
+        rules: o.rules || {},
+        queue: o.queue || []
+      });
+    }
+    function codes(p) { return p.reasons.map(function (r) { return r.code; }); }
+    function has(p, code) { return codes(p).indexOf(code) !== -1; }
+
+    /* ---------- parsing ---------- */
+    t('parse: reads two fields', function () {
+      var r = EL.parseRecords('legal_name: Acme Ltd\ncountry: India');
+      eq(r.order.length, 2); eq(r.fields.legal_name.value, 'Acme Ltd');
+    });
+    t('parse: ignores blanks and comments', function () {
+      var r = EL.parseRecords('\n# note\n// note\nlegal_name: Acme Ltd\n\n');
+      eq(r.order, ['legal_name']);
+    });
+    t('parse: keeps colons inside the value', function () {
+      var r = EL.parseRecords('address: Level 2: Tower B, Pune');
+      eq(r.fields.address.value, 'Level 2: Tower B, Pune');
+    });
+    t('parse: duplicate key keeps the last value', function () {
+      var r = EL.parseRecords('bank_account: 1111\nbank_account: 2222');
+      eq(r.fields.bank_account.value, '2222'); eq(r.order.length, 1);
+    });
+    t('parse: maps a synonym label to the canonical field', function () {
+      var r = EL.parseRecords('Account number: 4471');
+      ok(r.fields.bank_account, 'bank_account not mapped'); eq(r.fields.bank_account.value, '4471');
+    });
+    t('parse: unknown label falls back to a slug key', function () {
+      var r = EL.parseRecords('Delivery lead: Priya');
+      eq(r.order, ['delivery_lead']);
+    });
+    t('parse: preserves submission order', function () {
+      var r = EL.parseRecords('country: India\nlegal_name: Acme Ltd');
+      eq(r.order, ['country', 'legal_name']);
+    });
+    t('parse: empty text gives an empty record', function () {
+      var r = EL.parseRecords('');
+      eq(r.order.length, 0); eq(Object.keys(r.fields).length, 0);
+    });
+
+    /* ---------- dates ---------- */
+    t('date: ISO input normalises', function () { eq(EL.isoDate('2026-06-30'), '2026-06-30'); });
+    t('date: DD/MM/YYYY normalises', function () { eq(EL.isoDate('07/01/2027'), '2027-01-07'); });
+    t('date: single digit day normalises', function () { eq(EL.isoDate('7/1/2027'), '2027-01-07'); });
+    t('date: "7 Jan 2027" normalises', function () { eq(EL.isoDate('7 Jan 2027'), '2027-01-07'); });
+    t('date: "January 7, 2027" normalises', function () { eq(EL.isoDate('January 7, 2027'), '2027-01-07'); });
+    t('date: junk returns null', function () { eq(EL.isoDate('sometime next year'), null); });
+    t('date: daysBetween counts forward days', function () { eq(EL.daysBetween('2026-12-18', '2027-01-07'), 20); });
+    t('date: daysBetween goes negative when past', function () { eq(EL.daysBetween('2026-12-18', '2026-12-01'), -17); });
+    t('date: variants include the printed forms', function () {
+      var v = EL.dateVariants('2027-01-07');
+      ok(v.indexOf('07/01/2027') !== -1, 'missing DD/MM/YYYY'); ok(v.indexOf('7 jan 2027') !== -1, 'missing short month');
+    });
+
+    /* ---------- entity names ---------- */
+    t('entity: Pvt Ltd equals Private Limited', function () {
+      eq(EL.entityKey('Acme Components Pvt Ltd'), EL.entityKey('Acme Components Private Limited'));
+    });
+    t('entity: Ltd differs from Pvt Ltd', function () {
+      ok(EL.entityKey('Cobalt Analytics Ltd') !== EL.entityKey('Cobalt Analytics Pvt Ltd'), 'should differ');
+    });
+    t('entity: punctuation and case ignored', function () {
+      eq(EL.entityKey('VERDANT LABS PVT. LTD.'), EL.entityKey('verdant labs pvt ltd'));
+    });
+
+    /* ---------- evidence ---------- */
+    var docs = EL.parseDocuments('### bank.txt\nAccount number: 8821\nPolicy expiry: 31/03/2027\nBeneficiary: Verdant Labs Private Limited');
+    t('evidence: finds an account number', function () {
+      var e = EL.findEvidence('bank_account', '8821', docs); ok(e.found); eq(e.doc, 'bank.txt');
+    });
+    t('evidence: finds a date printed in another format', function () {
+      var e = EL.findEvidence('coi_expiry', '2027-03-31', docs); ok(e.found); eq(e.line, 2);
+    });
+    t('evidence: finds a name on token overlap', function () {
+      var e = EL.findEvidence('legal_name', 'Verdant Labs Pvt Ltd', docs); ok(e.found);
+    });
+    t('evidence: returns the quote line', function () {
+      var e = EL.findEvidence('bank_account', '8821', docs); ok(/8821/.test(e.quote));
+    });
+    t('evidence: missing value reports not found', function () {
+      var e = EL.findEvidence('bank_account', '9999', docs); eq(e.found, false); eq(e.doc, null);
+    });
+    t('evidence: a one-character value never matches', function () {
+      var e = EL.findEvidence('bank_account', '8', docs); eq(e.found, false);
+    });
+    t('evidence: unrelated text does not count as a name match', function () {
+      var e = EL.findEvidence('legal_name', 'Cobalt Analytics Limited', docs); eq(e.found, false);
+    });
+
+    /* ---------- contradictions ---------- */
+    var cdocs = EL.parseDocuments('### soc2.txt\nObservation period end: 2026-09-30\n### gst.txt\nLegal name: Cobalt Analytics Pvt Ltd');
+    t('contradiction: date disagreement found', function () {
+      var c = EL.findContradiction('soc2_expiry', '2026-12-31', EL.parseDocuments('### soc2.txt\nSOC2 expiry: 2026-09-30'));
+      ok(c); eq(c.docValue, '2026-09-30');
+    });
+    t('contradiction: same date in another format is not a contradiction', function () {
+      eq(EL.findContradiction('soc2_expiry', '2026-09-30', EL.parseDocuments('### s.txt\nSOC2 expiry: 30/09/2026')), null);
+    });
+    t('contradiction: legal name disagreement found', function () {
+      var c = EL.findContradiction('legal_name', 'Cobalt Analytics Limited', cdocs); ok(c);
+    });
+    t('contradiction: label for another field is ignored', function () {
+      eq(EL.findContradiction('bank_account', '9917', cdocs), null);
+    });
+
+    /* ---------- diff ---------- */
+    t('diff: changed value listed', function () {
+      var d = EL.diff(EL.parseRecords('bank_account: 4471'), EL.parseRecords('bank_account: 9917'));
+      eq(d.length, 1); eq(d[0].status, 'changed');
+    });
+    t('diff: new field marked added', function () {
+      var d = EL.diff(EL.parseRecords('country: India'), EL.parseRecords('country: India\nsoc2_expiry: 2027-01-01'));
+      eq(d[0].status, 'added');
+    });
+    t('diff: dropped field marked removed', function () {
+      var d = EL.diff(EL.parseRecords('country: India\naddress: X'), EL.parseRecords('country: India'));
+      eq(d[0].status, 'removed'); eq(d[0].key, 'address');
+    });
+    t('diff: same date in two formats is not a change', function () {
+      eq(EL.diff(EL.parseRecords('coi_expiry: 2027-03-31'), EL.parseRecords('coi_expiry: 31/03/2027')).length, 0);
+    });
+    t('diff: a change of legal form is a change', function () {
+      var d = EL.diff(EL.parseRecords('legal_name: Cobalt Analytics Pvt Ltd'), EL.parseRecords('legal_name: Cobalt Analytics Limited'));
+      eq(d.length, 1);
+    });
+
+    /* ---------- decisions ---------- */
+    t('verdant: auto clears', function () { eq(run(fx('verdant')).decision, 'AUTO_CLEAR'); });
+    t('verdant: no reasons raised', function () { eq(codes(run(fx('verdant'))).length, 0); });
+    t('verdant: every document-backed field carries evidence', function () {
+      var p = run(fx('verdant'));
+      var missing = p.evidenceRows
+        .filter(function (r) { return r.key !== 'services' && r.key !== 'tier'; })
+        .filter(function (r) { return !r.evidence.found; })
+        .map(function (r) { return r.key; });
+      eq(missing, []);
+    });
+    t('northwind: requests evidence', function () { eq(run(fx('northwind')).decision, 'REQUEST_EVIDENCE'); });
+    t('northwind: certificate inside horizon', function () { ok(has(run(fx('northwind')), 'CERT-02')); });
+    t('northwind: address change asks for a document', function () { ok(has(run(fx('northwind')), 'ADR-01')); });
+    t('northwind: changed address with no document', function () { ok(has(run(fx('northwind')), 'EV-01')); });
+    t('northwind: no hold on a clean identity', function () {
+      var p = run(fx('northwind'));
+      eq(p.reasons.filter(function (r) { return r.severity === 'hold'; }).length, 0);
+    });
+    t('helios: holds on a bank change', function () { eq(run(fx('helios')).decision, 'HOLD'); });
+    t('helios: BNK-01 raised', function () { ok(has(run(fx('helios')), 'BNK-01')); });
+    t('helios: BNK-02 raised', function () { ok(has(run(fx('helios')), 'BNK-02')); });
+    t('helios: vendor email is not bank-issued confirmation', function () { ok(has(run(fx('helios')), 'BNK-03')); });
+    t('cobalt: holds', function () { eq(run(fx('cobalt')).decision, 'HOLD'); });
+    t('cobalt: entity name change flagged', function () { ok(has(run(fx('cobalt')), 'ENT-01')); });
+    t('cobalt: ownership change flagged', function () { ok(has(run(fx('cobalt')), 'UBO-01')); });
+    t('cobalt: submission contradicts the SOC 2 report', function () {
+      var p = run(fx('cobalt'));
+      var hit = p.reasons.filter(function (r) { return r.code === 'EV-02' && r.field === 'soc2_expiry'; })[0];
+      ok(hit, 'no EV-02 on soc2_expiry'); ok(/2026-09-30/.test(hit.detail));
+    });
+    t('cobalt: submission contradicts the GST certificate on name', function () {
+      var p = run(fx('cobalt'));
+      ok(p.reasons.filter(function (r) { return r.code === 'EV-02' && r.field === 'legal_name'; }).length, 'no EV-02 on legal_name');
+    });
+    t('cobalt: scope drift flagged', function () { ok(has(run(fx('cobalt')), 'SCOPE-01')); });
+    t('cobalt: stale screening flagged', function () { ok(has(run(fx('cobalt')), 'SCR-01')); });
+    t('cobalt: missing evidence on the new owner', function () {
+      var p = run(fx('cobalt'));
+      ok(p.reasons.filter(function (r) { return r.code === 'EV-01' && r.field === 'ubo'; }).length, 'no EV-01 on ubo');
+    });
+    t('rule: expired certificate is a hold', function () {
+      var f = fx('northwind');
+      var p = run(f, { nextText: f.nextText.replace('coi_expiry: 2027-01-07', 'coi_expiry: 2026-12-01') });
+      ok(p.reasons.filter(function (r) { return r.code === 'CERT-01'; }).length, 'no CERT-01');
+    });
+    t('rule: required field missing for the tier', function () {
+      var f = fx('verdant');
+      var p = run(f, { nextText: f.nextText.replace('soc2_expiry: 2027-02-28\n', '') });
+      ok(has(p, 'REQ-01'));
+    });
+    t('rule: duplicate tax id across the queue is a hold', function () {
+      var f = fx('northwind');
+      var other = { vendor: 'Other Co', fields: { tax_id: { value: 'AACCN7788L' } } };
+      var p = run(f, { queue: [other] });
+      ok(has(p, 'DUP-01'));
+    });
+    t('rule: bank letter clears BNK-03', function () {
+      var f = fx('helios');
+      var docs = f.docsText + '\n\n### kotak-bank-letter.pdf\nKotak Mahindra Bank\nAccount number: 9917\nBeneficiary: Helios Field Services LLP';
+      var p = run(f, { docsText: docs });
+      eq(has(p, 'BNK-03'), false); eq(p.decision, 'HOLD');
+    });
+    t('rule: hold outranks a request', function () {
+      var f = fx('northwind');
+      var p = run(f, { nextText: f.nextText.replace('bank_account: 5510', 'bank_account: 8899') });
+      eq(p.decision, 'HOLD');
+    });
+    t('rule: no evidence requirement when the switch is off', function () {
+      var f = fx('northwind');
+      var p = run(f, { rules: { requireEvidenceForChangedFields: false } });
+      eq(p.reasons.filter(function (r) { return r.code === 'EV-01'; }).length, 0);
+    });
+    t('rule: longer certificate horizon turns a pass into a request', function () {
+      var f = fx('verdant');
+      var p = run(f, { rules: { certificateHorizonDays: 400 } });
+      ok(has(p, 'CERT-02'));
+    });
+    t('rule: shorter screening window turns a pass into a request', function () {
+      var f = fx('verdant');
+      var p = run(f, { rules: { screeningStalenessDays: 30 } });
+      ok(has(p, 'SCR-01'));
+    });
+
+    /* ---------- outputs ---------- */
+    t('draft: lists the items to request', function () {
+      var d = run(fx('northwind')).requestDraft;
+      ok(/renewed certificate/i.test(d), 'no certificate ask'); ok(/registry extract|utility bill/i.test(d), 'no address ask');
+    });
+    t('draft: warns that banking changes are verified by call-back', function () {
+      ok(/call the contact we already hold/i.test(run(fx('helios')).requestDraft));
+    });
+    t('draft: nothing to ask when the packet auto clears', function () {
+      ok(/needs nothing further/i.test(run(fx('verdant')).requestDraft));
+    });
+    t('audit: line carries decision, codes and evidence refs', function () {
+      var a = run(fx('cobalt')).audit;
+      eq(a.decision, 'HOLD'); ok(a.reason_codes.indexOf('ENT-01') !== -1); ok(a.evidence_refs.length > 0);
+      ok(/^PKT-cobalt-analytics-pvt-ltd-2026-12-18$/.test(a.packet_id), 'packet id shape: ' + a.packet_id);
+    });
+    t('audit: unsupported changes are listed by field', function () {
+      var p = run(fx('cobalt'));
+      ok(p.audit.unsupported_changes.indexOf('ubo') !== -1);
+    });
+    t('counts: changed fields counted', function () {
+      eq(run(fx('helios')).counts.changed, 2);
+    });
+
+    /* ---------- metrics ---------- */
+    var log = [
+      { recommendation: 'HOLD', reasonCodes: ['BNK-01', 'BNK-03'], override: false },
+      { recommendation: 'HOLD', reasonCodes: ['BNK-01'], override: true, overrideCodes: ['BNK-01'] },
+      { recommendation: 'HOLD', reasonCodes: ['BNK-01'], override: true, overrideCodes: ['BNK-01'] },
+      { recommendation: 'HOLD', reasonCodes: ['BNK-01'], override: true, overrideCodes: ['BNK-01'] },
+      { recommendation: 'AUTO_CLEAR', reasonCodes: [], override: false },
+      { recommendation: 'REQUEST_EVIDENCE', reasonCodes: ['CERT-02', 'EV-01'], override: false }
+    ];
+    t('metrics: decision mix counted', function () {
+      var m = EL.computeMetrics(log);
+      eq(m.total, 6); eq(m.autoClear, 1); eq(m.hold, 4); eq(m.requestEvidence, 1);
+    });
+    t('metrics: auto-clear rate', function () {
+      eq(Math.round(EL.computeMetrics(log).autoClearRate * 100), 17);
+    });
+    t('metrics: override rate', function () {
+      eq(Math.round(EL.computeMetrics(log).overrideRate * 100), 50);
+    });
+    t('metrics: a rule overridden on most packets is flagged for tuning', function () {
+      var m = EL.computeMetrics(log);
+      ok(m.noisyRules.length === 1 && m.noisyRules[0].code === 'BNK-01', 'BNK-01 not flagged');
+    });
+    t('metrics: empty log is safe', function () {
+      var m = EL.computeMetrics([]);
+      eq(m.total, 0); eq(m.autoClearRate, 0); eq(m.medianReasons, 0);
+    });
+
+    /* ---------- extraction evaluation ---------- */
+    var expected = 'legal_name: Verdant Labs Private Limited\nregistration_no: U72200KA2018PTC098765\ntax_id: AAACV1234K\nbank_account: 8821';
+    t('eval: labelled fields are all found', function () {
+      var r = EL.evaluateExtraction(expected, fx('verdant').docsText);
+      eq(r.tp, 4); eq(r.fn, 0); eq(Math.round(r.recall * 100), 100);
+    });
+    t('eval: a wrong value counts as a miss', function () {
+      var r = EL.evaluateExtraction('legal_name: Verdant Labs Private Limited\ntax_id: AAACV9999K', fx('verdant').docsText);
+      eq(r.fn, 1);
+    });
+    t('eval: an unlabelled extra field counts as a false positive', function () {
+      var r = EL.evaluateExtraction('legal_name: Verdant Labs Private Limited', fx('verdant').docsText);
+      ok(r.fp > 0, 'expected false positives');
+    });
+
+    /* ---------- model output gate ---------- */
+    var gateDocs = '### coi.pdf\nPolicy expiry: 31/03/2027\nInsurer: New India Assurance';
+    t('gate: a verbatim quote with the value inside is accepted', function () {
+      var r = EL.validateModelOutput(JSON.stringify([
+        { field: 'coi_expiry', value: '31/03/2027', quote: 'Policy expiry: 31/03/2027', doc: 'coi.pdf' }
+      ]), gateDocs);
+      eq(r.accepted.length, 1); eq(r.rejected.length, 0);
+    });
+    t('gate: a quote that is not in the document is rejected', function () {
+      var r = EL.validateModelOutput(JSON.stringify([
+        { field: 'coi_expiry', value: '31/03/2027', quote: 'Policy expiry: 31/03/2028', doc: 'coi.pdf' }
+      ]), gateDocs);
+      eq(r.accepted.length, 0); eq(r.rejected.length, 1);
+    });
+    t('gate: a value that is not inside the quote is rejected', function () {
+      var r = EL.validateModelOutput(JSON.stringify([
+        { field: 'coi_expiry', value: '2027-03-31', quote: 'Insurer: New India Assurance', doc: 'coi.pdf' }
+      ]), gateDocs);
+      eq(r.rejected.length, 1); ok(/does not match|not inside/.test(r.rejected[0].reasons.join(' ')));
+    });
+    t('gate: an unknown field name is rejected', function () {
+      var r = EL.validateModelOutput(JSON.stringify([
+        { field: 'favourite_colour', value: 'blue', quote: 'Insurer: New India Assurance', doc: 'coi.pdf' }
+      ]), gateDocs);
+      eq(r.rejected.length, 1);
+    });
+    t('gate: a date printed in another format still verifies', function () {
+      var r = EL.validateModelOutput(JSON.stringify([
+        { field: 'coi_expiry', value: '2027-03-31', quote: 'Policy expiry: 31/03/2027' }
+      ]), gateDocs);
+      eq(r.accepted.length, 1);
+    });
+    t('gate: a date that disagrees with the quote is rejected', function () {
+      var r = EL.validateModelOutput(JSON.stringify([
+        { field: 'coi_expiry', value: '2027-04-30', quote: 'Policy expiry: 31/03/2027' }
+      ]), gateDocs);
+      eq(r.rejected.length, 1);
+    });
+    t('gate: malformed JSON reports an error instead of throwing', function () {
+      var r = EL.validateModelOutput('{not json', gateDocs);
+      eq(r.ok, false); ok(/not valid JSON/.test(r.error));
+    });
+    t('gate: acceptance rate is reported', function () {
+      var r = EL.validateModelOutput(JSON.stringify([
+        { field: 'coi_expiry', value: '31/03/2027', quote: 'Policy expiry: 31/03/2027' },
+        { field: 'legal_name', value: 'Acme', quote: 'invented line' }
+      ]), gateDocs);
+      eq(Math.round(r.acceptanceRate * 100), 50);
+    });
+
+    var passed = results.filter(function (r) { return r.pass; }).length;
+    return { total: results.length, passed: passed, failed: results.length - passed, results: results };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = runTests;
+  else root.EL_RUN_TESTS = runTests;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Exception Ledger — app shell */
+(function () {
+  'use strict';
+
+  var EL = window.EL;
+  var FIXTURES = window.EL_FIXTURES;
+  var runEngineTests = window.EL_RUN_TESTS;
+  var STORE = 'exception-ledger/v1';
+
+  var state = {
+    view: 'queue',
+    packets: [],
+    activeId: null,
+    rules: Object.assign({}, EL.DEFAULT_RULES),
+    log: [],
+    evalState: { expected: '', docs: '', result: null, modelOut: '', gate: null },
+    testResult: null
+  };
+
+  /* ---------- persistence ---------- */
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (saved && Array.isArray(saved.packets)) {
+        state.packets = saved.packets;
+        state.log = Array.isArray(saved.log) ? saved.log : [];
+        state.rules = Object.assign({}, EL.DEFAULT_RULES, saved.rules || {});
+        state.activeId = saved.activeId || (state.packets[0] && state.packets[0].id) || null;
+        state.view = saved.view || 'queue';
+      }
+    } catch (e) { /* a corrupt store should never block the tool */ }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        packets: state.packets,
+        log: state.log,
+        rules: state.rules,
+        activeId: state.activeId,
+        view: state.view
+      }));
+    } catch (e) { /* private mode: keep working in memory */ }
+  }
+
+  /* ---------- helpers ---------- */
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function pct(x) { return Math.round((x || 0) * 100) + '%'; }
+
+  function uid() {
+    return 'p' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function active() {
+    return state.packets.filter(function (p) { return p.id === state.activeId; })[0] || null;
+  }
+
+  function toast(msg) {
+    var t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = 'toast'; }, 1800);
+  }
+
+  function decisionLabel(d) {
+    return d === 'HOLD' ? 'Hold' : d === 'REQUEST_EVIDENCE' ? 'Request evidence' : d === 'AUTO_CLEAR' ? 'Auto-clear' : 'Not run';
+  }
+  function decisionClass(d) {
+    return d === 'HOLD' ? 'hold' : d === 'REQUEST_EVIDENCE' ? 'request' : d === 'AUTO_CLEAR' ? 'clear' : '';
+  }
+
+  /* ---------- packet operations ---------- */
+
+  function newPacket(prefill) {
+    var p = Object.assign({
+      id: uid(),
+      vendor: '',
+      tier: '2',
+      reviewDate: '2026-12-18',
+      priorText: '',
+      nextText: '',
+      docsText: '',
+      synthetic: false,
+      result: null,
+      decision: null
+    }, prefill || {});
+    state.packets.push(p);
+    state.activeId = p.id;
+    state.view = 'packet';
+    save();
+    render();
+    return p;
+  }
+
+  function loadFixtures() {
+    FIXTURES.forEach(function (f) {
+      var exists = state.packets.filter(function (p) { return p.synthetic && p.vendor === f.vendor; })[0];
+      if (exists) return;
+      state.packets.push({
+        id: uid(),
+        vendor: f.vendor,
+        tier: f.tier,
+        reviewDate: f.reviewDate,
+        priorText: f.priorText,
+        nextText: f.nextText,
+        docsText: f.docsText,
+        synthetic: true,
+        result: null,
+        decision: null
+      });
+    });
+    state.view = 'queue';
+    save();
+    render();
+    toast('Four synthetic packets loaded. Run the checks on each.');
+  }
+
+  function runActive() {
+    var p = active();
+    if (!p) return;
+    if (!p.nextText.trim()) { toast('Paste the new submission first.'); return; }
+    var queue = state.packets.filter(function (x) { return x.id !== p.id; }).map(function (x) {
+      return { vendor: x.vendor, fields: EL.parseRecords(x.nextText).fields };
+    });
+    p.result = EL.runChecks({
+      vendor: p.vendor || 'Unnamed third party',
+      tier: p.tier,
+      reviewDate: p.reviewDate,
+      priorText: p.priorText,
+      nextText: p.nextText,
+      docsText: p.docsText,
+      rules: state.rules,
+      queue: queue
+    });
+    save();
+    renderPacketResults();
+    toast(p.result.decision === 'AUTO_CLEAR'
+      ? 'Auto-clear: every changed field carries evidence.'
+      : p.result.decision === 'HOLD'
+        ? p.result.counts.holds + ' reason(s) block this packet.'
+        : 'Nothing blocking, but ' + p.result.counts.requests + ' item(s) need evidence.');
+  }
+
+  function recordDecision(action) {
+    var p = active();
+    if (!p || !p.result) return;
+    var recommended = p.result.decision;
+    var permissive = { AUTO_CLEAR: 2, REQUEST_EVIDENCE: 1, HOLD: 0 };
+    var override = permissive[action] > permissive[recommended];
+    var overrideReason = '';
+    if (override) {
+      var sel = $('#override-reason');
+      overrideReason = sel ? sel.value : '';
+      if (!overrideReason) { toast('Pick why you are going further than the engine recommends.'); return; }
+    }
+    p.decision = {
+      action: action,
+      recommended: recommended,
+      override: override,
+      reason: overrideReason,
+      at: new Date().toISOString()
+    };
+    state.log = state.log.filter(function (e) { return e.packetId !== p.id; });
+    state.log.push({
+      packetId: p.id,
+      vendor: p.result.vendor,
+      recommendation: recommended,
+      action: action,
+      override: override,
+      overrideReason: overrideReason,
+      overrideCodes: override ? p.result.reasons.map(function (r) { return r.code; }) : [],
+      reasonCodes: p.result.reasons.map(function (r) { return r.code; }),
+      at: p.decision.at
+    });
+    save();
+    render();
+    toast('Decision recorded. It shows up under Metrics.');
+  }
+
+  /* ---------- views ---------- */
+
+  function render() {
+    $$('nav.tabs button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-view') === state.view ? 'true' : 'false');
+    });
+    $$('section.view').forEach(function (s) {
+      s.classList.toggle('active', s.id === 'view-' + state.view);
+    });
+    if (state.view === 'queue') renderQueue();
+    if (state.view === 'packet') renderPacket();
+    if (state.view === 'rules') renderRules();
+    if (state.view === 'metrics') renderMetrics();
+    if (state.view === 'eval') renderEval();
+    if (state.view === 'checks') renderChecks();
+    save();
+  }
+
+  function renderQueue() {
+    var open = state.packets.length;
+    var decided = state.packets.filter(function (p) { return p.decision; }).length;
+    var el = $('#view-queue');
+    el.innerHTML =
+      '<div class="panel"><div class="panel-head">' +
+        '<h2>Review queue</h2>' +
+        '<span class="sub">' + open + ' packet' + (open === 1 ? '' : 's') + ', ' + decided + ' decided</span>' +
+        '<div class="right">' +
+          '<button class="btn" data-action="load-fixtures">Load synthetic set</button>' +
+          '<button class="btn" data-action="export-csv">Export CSV</button>' +
+          '<button class="btn primary" data-action="new-packet">New packet</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="panel-body" style="padding:0">' +
+        (open ? queueTable() : queueEmpty()) +
+      '</div></div>' +
+      howItDecides();
+  }
+
+  function queueEmpty() {
+    return '<div class="empty">' +
+      '<h3>No packets yet</h3>' +
+      '<p>Every reassessment starts from three things you already have: the record you approved last time, the submission in front of you, and the documents attached to it. Paste them in and the engine tells you what changed, what is evidenced and what has to go back to the vendor.</p>' +
+      '<button class="btn primary" data-action="new-packet">Start a packet</button> ' +
+      '<button class="btn" data-action="load-fixtures">See it on four synthetic packets</button>' +
+      '</div>';
+  }
+
+  function queueTable() {
+    var rows = state.packets.map(function (p) {
+      var r = p.result;
+      var codes = r ? r.reasons.slice(0, 4).map(function (x) {
+        return '<span class="code ' + (x.severity === 'hold' ? 'hold' : 'request') + '">' + esc(x.code) + '</span>';
+      }).join(' ') : '<span class="muted">not run</span>';
+      var more = r && r.reasons.length > 4 ? ' <span class="muted">+' + (r.reasons.length - 4) + '</span>' : '';
+      var status = p.decision
+        ? '<span class="verdict ok">' + esc(decisionLabel(p.decision.action)) + '</span>' +
+          (p.decision.override ? ' <span class="chip">override</span>' : '')
+        : '<span class="muted">open</span>';
+      return '<tr class="clickable" data-action="open-packet" data-id="' + p.id + '">' +
+        '<td><strong>' + esc(p.vendor || 'Untitled packet') + '</strong>' +
+          (p.synthetic ? ' <span class="chip">synthetic</span>' : '') + '</td>' +
+        '<td class="mono">' + esc(p.tier) + '</td>' +
+        '<td class="mono">' + (r ? r.counts.changed : '–') + '</td>' +
+        '<td>' + (r ? '<span class="code ' + (r.decision === 'AUTO_CLEAR' ? '' : r.decision === 'HOLD' ? 'hold' : 'request') + '">' +
+          esc(decisionLabel(r.decision)) + '</span>' : '<span class="muted">–</span>') + '</td>' +
+        '<td>' + codes + more + '</td>' +
+        '<td>' + status + '</td>' +
+        '<td class="muted mono">' + esc(p.reviewDate) + '</td>' +
+      '</tr>';
+    }).join('');
+    return '<table class="tbl"><thead><tr>' +
+      '<th>Third party</th><th>Tier</th><th>Changed</th><th>Engine</th><th>Reasons</th><th>Status</th><th>Review date</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function howItDecides() {
+    return '<div class="panel"><div class="panel-head"><h2>How it decides</h2>' +
+      '<span class="sub">the idea behind the tool</span></div><div class="panel-body">' +
+      '<ul class="note-list">' +
+      '<li><strong>A change is only as safe as the span behind it.</strong> Every value in the new submission is matched against the attached documents. A changed value with no verbatim span becomes a request, never an approval.</li>' +
+      '<li><strong>Payment and identity fields are not evidence problems, they are control problems.</strong> A bank change is held even when the paperwork looks right, because a call-back to a contact you already hold is the only thing that closes it.</li>' +
+      '<li><strong>Auto-clear has to be earned, and measured.</strong> A packet clears only when nothing is held and nothing is missing. Every reviewer override is logged against the rule that raised it, so a rule that keeps crying wolf shows up in Metrics and gets tuned.</li>' +
+      '</ul>' +
+      '<p class="hint">Rules are yours to change under <a href="#" data-action="goto-rules">Rules</a>. The engine never writes to the vendor: the request draft is text you send from your own mailbox.</p>' +
+      '</div></div>';
+  }
+
+  function renderPacket() {
+    var p = active();
+    var el = $('#view-packet');
+    if (!p) {
+      el.innerHTML = '<div class="panel"><div class="empty"><h3>No packet open</h3>' +
+        '<p>Open a packet from the queue, or start a new one.</p>' +
+        '<button class="btn primary" data-action="new-packet">New packet</button></div></div>';
+      return;
+    }
+    el.innerHTML =
+      '<div class="panel"><div class="panel-head">' +
+        '<h2>Reassessment packet</h2>' +
+        (p.synthetic ? '<span class="chip">synthetic fixture</span>' : '') +
+        '<div class="right">' +
+          '<button class="btn ghost" data-action="goto-queue">Back to queue</button>' +
+          '<button class="btn" data-action="delete-packet">Delete</button>' +
+          '<button class="btn primary" data-action="run-checks">Run checks</button>' +
+        '</div>' +
+      '</div><div class="panel-body">' +
+        '<div class="row">' +
+          '<label class="field grow"><span class="lbl">Third party</span>' +
+            '<input type="text" data-bind="vendor" value="' + esc(p.vendor) + '" placeholder="Legal name"></label>' +
+          '<label class="field" style="width:110px"><span class="lbl">Risk tier</span>' +
+            '<select data-bind="tier">' + ['1', '2', '3'].map(function (t) {
+              return '<option value="' + t + '"' + (p.tier === t ? ' selected' : '') + '>Tier ' + t + '</option>';
+            }).join('') + '</select></label>' +
+          '<label class="field" style="width:170px"><span class="lbl">Review date</span>' +
+            '<input type="date" data-bind="reviewDate" value="' + esc(p.reviewDate) + '"></label>' +
+        '</div>' +
+        '<div class="grid-3" style="margin-top:16px">' +
+          '<label class="field"><span class="lbl">1. Record approved last time</span>' +
+            '<textarea data-bind="priorText" placeholder="legal_name: Acme Components Pvt Ltd&#10;bank_account: 4471&#10;coi_expiry: 2026-12-31">' + esc(p.priorText) + '</textarea>' +
+            '<p class="hint">One <span class="mono">field: value</span> per line. Leave empty for a first-time onboarding.</p></label>' +
+          '<label class="field"><span class="lbl">2. New submission</span>' +
+            '<textarea data-bind="nextText" placeholder="legal_name: Acme Components Pvt Ltd&#10;bank_account: 9917&#10;coi_expiry: 2027-01-07">' + esc(p.nextText) + '</textarea>' +
+            '<p class="hint">What the vendor submitted this time, same fields.</p></label>' +
+          '<label class="field"><span class="lbl">3. Attached documents</span>' +
+            '<textarea data-bind="docsText" placeholder="### bank-letter.pdf&#10;Account number: 4471&#10;Beneficiary: Acme Components Pvt Ltd">' + esc(p.docsText) + '</textarea>' +
+            '<p class="hint">Paste the text of each document under a <span class="mono">### name</span> header.</p></label>' +
+        '</div>' +
+      '</div></div>' +
+      '<div id="packet-results"></div>';
+    renderPacketResults();
+  }
+
+  function renderPacketResults() {
+    var host = $('#packet-results');
+    var p = active();
+    if (!host || !p) return;
+    if (!p.result) {
+      host.innerHTML = '<div class="panel"><div class="empty">' +
+        '<h3>Nothing checked yet</h3>' +
+        '<p>The engine compares the two records field by field, looks for each new value inside the documents, and turns anything it cannot support into a reason code.</p>' +
+        '<button class="btn primary" data-action="run-checks">Run checks</button></div></div>';
+      return;
+    }
+    var r = p.result;
+    var cls = decisionClass(r.decision);
+    var summary = r.decision === 'AUTO_CLEAR'
+      ? 'No holds and no missing evidence. This packet can close without a reviewer.'
+      : r.decision === 'HOLD'
+        ? r.counts.holds + ' hold' + (r.counts.holds === 1 ? '' : 's') + ' and ' + r.counts.requests + ' evidence request' + (r.counts.requests === 1 ? '' : 's') + '. A reviewer has to decide.'
+        : 'Nothing blocking, but ' + r.counts.requests + ' item' + (r.counts.requests === 1 ? '' : 's') + ' has to come back from the vendor first.';
+
+    var reasons = r.reasons.length
+      ? '<ul class="reasons">' + r.reasons.map(function (x) {
+          return '<li><div><span class="code ' + (x.severity === 'hold' ? 'hold' : 'request') + '">' + esc(x.code) + '</span></div>' +
+            '<div><div class="reason-title">' + esc(x.title) + '</div>' +
+            '<div class="reason-detail">' + esc(x.detail) + '</div>' +
+            (x.evidence ? '<div class="quote"><span class="src">' + esc(x.evidence.doc) + '</span>' + esc(x.evidence.quote) + '</div>' : '') +
+            '</div></li>';
+        }).join('') + '</ul>'
+      : '<p class="muted" style="margin:0">No reasons raised.</p>';
+
+    var evRows = r.evidenceRows.map(function (row) {
+      var verdict, cls2;
+      if (row.contradiction) { verdict = 'contradicts ' + row.contradiction.doc; cls2 = 'bad'; }
+      else if (row.evidence && row.evidence.found) { verdict = 'evidenced · ' + row.evidence.doc; cls2 = 'ok'; }
+      else if (row.changed) { verdict = 'no document'; cls2 = 'bad'; }
+      else { verdict = 'not in document set'; cls2 = 'warn'; }
+      return '<tr><td><strong>' + esc(row.label) + '</strong>' + (row.changed ? ' <span class="chip">changed</span>' : '') + '</td>' +
+        '<td class="mono muted">' + esc(row.prior || '–') + '</td>' +
+        '<td class="mono">' + esc(row.next) + '</td>' +
+        '<td><span class="verdict ' + cls2 + '">' + esc(verdict) + '</span>' +
+        (row.evidence && row.evidence.found ? '<div class="quote"><span class="src">' + esc(row.evidence.doc) + ' · line ' + row.evidence.line + '</span>' + esc(row.evidence.quote) + '</div>' : '') +
+        '</td></tr>';
+    }).join('');
+
+    var actionButtons = ['AUTO_CLEAR', 'REQUEST_EVIDENCE', 'HOLD'].map(function (a) {
+      return '<button class="btn' + (a === 'HOLD' ? ' danger' : '') + '" data-action="decide" data-decision="' + a + '">' +
+        esc(decisionLabel(a)) + '</button>';
+    }).join(' ');
+
+    var decisionBox = p.decision
+      ? '<div class="banner"><strong>Recorded:</strong> ' + esc(decisionLabel(p.decision.action)) +
+        (p.decision.override ? ' (override of the engine, reason: ' + esc(p.decision.reason) + ')' : ' (matches the engine)') +
+        '<br>Re-run the checks or change the answer above to record it again.</div>'
+      : '<div class="row">' + actionButtons +
+        '<label class="field grow" style="max-width:280px"><span class="lbl">If you go further than the engine</span>' +
+        '<select id="override-reason"><option value="">— reason —</option>' +
+        '<option>Rule too strict for this vendor</option>' +
+        '<option>Evidence verified by another channel</option>' +
+        '<option>Change is clerical (no risk impact)</option>' +
+        '<option>Policy exception already approved</option></select></label></div>';
+
+    host.innerHTML =
+      '<div class="panel"><div class="panel-body" style="padding:16px">' +
+        '<div class="decision ' + cls + '">' +
+          '<div><div class="big">' + esc(decisionLabel(r.decision)) + '</div>' +
+          '<div class="why">' + esc(summary) + '</div></div>' +
+          '<div class="stats">' +
+            '<div class="stat"><div class="n">' + r.counts.changed + '</div><div class="k">changed</div></div>' +
+            '<div class="stat"><div class="n">' + r.counts.unsupported + '</div><div class="k">unsupported</div></div>' +
+            '<div class="stat"><div class="n">' + r.counts.holds + '</div><div class="k">holds</div></div>' +
+            '<div class="stat"><div class="n">' + r.counts.requests + '</div><div class="k">requests</div></div>' +
+          '</div>' +
+        '</div>' +
+      '</div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>Reasons</h2><span class="sub">what a reviewer would read first</span></div>' +
+        '<div class="panel-body">' + reasons + '</div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>Field by field</h2><span class="sub">' + r.docs.length + ' document' + (r.docs.length === 1 ? '' : 's') + ' attached</span></div>' +
+        '<div class="panel-body" style="padding:0"><table class="tbl"><thead><tr><th>Field</th><th>Previously approved</th><th>Submitted now</th><th>Evidence</th></tr></thead><tbody>' + evRows + '</tbody></table></div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>Request to the vendor</h2>' +
+        '<div class="right"><button class="btn sm" data-action="copy-draft">Copy</button></div></div>' +
+        '<div class="panel-body"><pre class="draft" id="draft-text">' + esc(r.requestDraft) + '</pre></div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>Reviewer decision</h2><span class="sub">overrides are the training signal</span></div>' +
+        '<div class="panel-body">' + decisionBox + '</div></div>' +
+      '<div class="panel"><div class="panel-body">' +
+        '<details class="audit"><summary>Audit record</summary><pre>' + esc(JSON.stringify(r.audit, null, 2)) + '</pre></details>' +
+      '</div></div>';
+  }
+
+  function renderRules() {
+    var r = state.rules;
+    var el = $('#view-rules');
+    el.innerHTML =
+      '<div class="panel"><div class="panel-head"><h2>Policy rules</h2>' +
+        '<span class="sub">the same thresholds your TPRM policy already sets</span>' +
+        '<div class="right"><button class="btn" data-action="reset-rules">Reset</button></div></div>' +
+      '<div class="panel-body">' +
+        '<div class="grid-2">' +
+          '<label class="field"><span class="lbl">Certificate horizon (days)</span>' +
+            '<input type="number" min="0" max="365" data-rule="certificateHorizonDays" value="' + esc(r.certificateHorizonDays) + '">' +
+            '<p class="hint">A certificate that expires inside this window is not enough for the next period.</p></label>' +
+          '<label class="field"><span class="lbl">Screening staleness (days)</span>' +
+            '<input type="number" min="30" max="730" data-rule="screeningStalenessDays" value="' + esc(r.screeningStalenessDays) + '">' +
+            '<p class="hint">After this, sanctions and PEP screening is re-run before a decision.</p></label>' +
+        '</div>' +
+        '<div style="margin-top:16px">' +
+          '<label style="display:flex;gap:9px;align-items:flex-start;margin-bottom:10px">' +
+            '<input type="checkbox" data-rule="bankChangeRequiresCallback" ' + (r.bankChangeRequiresCallback ? 'checked' : '') + ' style="width:auto;margin-top:3px">' +
+            '<span><strong>Bank changes always require a call-back.</strong><br><span class="hint">Held even when the paperwork is complete. Turn it off only if another control covers payment changes.</span></span></label>' +
+          '<label style="display:flex;gap:9px;align-items:flex-start">' +
+            '<input type="checkbox" data-rule="requireEvidenceForChangedFields" ' + (r.requireEvidenceForChangedFields ? 'checked' : '') + ' style="width:auto;margin-top:3px">' +
+            '<span><strong>Every changed field needs a document.</strong><br><span class="hint">The default. Turning it off approves unsupported changes and the audit record will show it.</span></span></label>' +
+        '</div>' +
+        '<div style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px">' +
+          '<div class="lbl" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px">Required fields by tier</div>' +
+          '<table class="tbl"><thead><tr><th>Tier</th><th>Fields the submission must carry</th></tr></thead><tbody>' +
+            ['1', '2', '3'].map(function (t) {
+              return '<tr><td class="mono">' + t + '</td><td class="mono muted">' + EL.REQUIRED[t].join(', ') + '</td></tr>';
+            }).join('') + '</tbody></table>' +
+        '</div>' +
+      '</div></div>';
+  }
+
+  function renderMetrics() {
+    var m = EL.computeMetrics(state.log);
+    var noisy = m.noisyRules.length
+      ? '<div class="banner"><strong>Rules worth tuning:</strong> ' + m.noisyRules.map(function (r) {
+          return esc(r.code) + ' (overridden on ' + r.overrides + ' of ' + r.packets + ' packets)';
+        }).join(', ') + '. A rule that a reviewer overrides more than a third of the time is either wrong or worded wrong.</div>'
+      : '<div class="banner">No rule has been overridden often enough to flag yet. The threshold is three or more packets with at least a third overridden.</div>';
+
+    var rows = m.ruleRows.length ? m.ruleRows.map(function (r) {
+      return '<tr><td class="mono">' + esc(r.code) + '</td><td class="mono">' + r.packets + '</td>' +
+        '<td class="mono">' + r.overrides + '</td><td class="mono">' + pct(r.overrideRate) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted">Record a few decisions and the rule table fills in.</td></tr>';
+
+    $('#view-metrics').innerHTML =
+      '<div class="panel"><div class="panel-head"><h2>Program metrics</h2>' +
+        '<span class="sub">from ' + m.total + ' recorded decision' + (m.total === 1 ? '' : 's') + '</span>' +
+        '<div class="right"><button class="btn" data-action="reset-log">Reset log</button></div></div>' +
+      '<div class="panel-body">' +
+        '<div class="grid-3">' +
+          '<div><div class="stat" style="text-align:left"><div class="n">' + pct(m.autoClearRate) + '</div><div class="k">auto-cleared</div></div></div>' +
+          '<div><div class="stat" style="text-align:left"><div class="n">' + pct(m.overrideRate) + '</div><div class="k">reviewer override rate</div></div></div>' +
+          '<div><div class="stat" style="text-align:left"><div class="n">' + m.medianReasons + '</div><div class="k">median reasons per packet</div></div></div>' +
+        '</div>' +
+        noisy +
+      '</div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>By rule</h2><span class="sub">how often each rule fires, and how often a human disagrees</span></div>' +
+        '<div class="panel-body" style="padding:0"><table class="tbl"><thead><tr><th>Rule</th><th>Packets</th><th>Overridden</th><th>Override rate</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  function renderEval() {
+    var s = state.evalState;
+    var res = s.result;
+    var gate = s.gate;
+    var resHtml = '';
+    if (res) {
+      resHtml = '<div class="panel"><div class="panel-head"><h2>Extraction score</h2>' +
+        '<span class="sub">precision ' + pct(res.precision) + ' · recall ' + pct(res.recall) + ' · F1 ' + pct(res.f1) + '</span></div>' +
+        '<div class="panel-body" style="padding:0"><table class="tbl"><thead><tr><th>Field</th><th>Expected</th><th>Extracted</th><th>Match</th></tr></thead><tbody>' +
+        res.rows.map(function (r) {
+          return '<tr><td><strong>' + esc(r.label) + '</strong></td><td class="mono muted">' + esc(r.expected || '–') + '</td>' +
+            '<td class="mono">' + esc(r.extracted || '–') + '</td>' +
+            '<td><span class="verdict ' + (r.match ? 'ok' : 'bad') + '">' + (r.match ? 'match' : 'miss') + '</span></td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+    var gateHtml = '';
+    if (gate) {
+      gateHtml = gate.ok
+        ? '<div class="banner"><strong>' + gate.accepted.length + ' accepted, ' + gate.rejected.length + ' rejected.</strong> ' +
+          'Acceptance rate ' + pct(gate.acceptanceRate) + '. A rejected field is not a failed model call: it is a field that would have reached a reviewer without support.</div>' +
+          (gate.rejected.length ? '<div class="panel" style="margin-top:0"><div class="panel-body" style="padding:0"><table class="tbl"><thead><tr><th>#</th><th>Field</th><th>Value</th><th>Why it was rejected</th></tr></thead><tbody>' +
+            gate.rejected.map(function (r) {
+              return '<tr><td class="mono">' + (r.index + 1) + '</td><td class="mono">' + esc((r.item && r.item.field) || '–') + '</td>' +
+                '<td class="mono">' + esc((r.item && r.item.value) || '–') + '</td><td>' + esc(r.reasons.join('; ')) + '</td></tr>';
+            }).join('') + '</tbody></table></div></div>' : '')
+        : '<div class="banner"><strong>' + esc(gate.error) + '</strong></div>';
+    }
+
+    $('#view-eval').innerHTML =
+      '<div class="panel"><div class="panel-head"><h2>Extraction accuracy</h2>' +
+        '<span class="sub">"95% accurate" is a claim until it is measured on your own documents</span></div>' +
+      '<div class="panel-body">' +
+        '<div class="grid-2">' +
+          '<label class="field"><span class="lbl">Labelled truth (what the fields really are)</span>' +
+            '<textarea data-eval="expected" placeholder="legal_name: Verdant Labs Private Limited&#10;bank_account: 8821">' + esc(s.expected) + '</textarea></label>' +
+          '<label class="field"><span class="lbl">Documents to extract from</span>' +
+            '<textarea data-eval="docs" placeholder="### registry-extract.txt&#10;Company name: Verdant Labs Private Limited">' + esc(s.docs) + '</textarea></label>' +
+        '</div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn primary" data-action="score-extraction">Score extraction</button>' +
+        '<button class="btn" data-action="load-eval-sample">Use the Verdant fixture</button></div>' +
+      '</div></div>' + resHtml +
+      '<div class="panel"><div class="panel-head"><h2>Model output gate</h2>' +
+        '<span class="sub">the check every extraction passes before a reviewer sees it</span>' +
+        '<div class="right"><button class="btn sm" data-action="copy-prompt">Copy prompt</button></div></div>' +
+      '<div class="panel-body">' +
+        '<details><summary style="cursor:pointer;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)">Extraction prompt</summary>' +
+          '<pre class="draft" style="margin-top:10px" id="prompt-text">' + esc(EL.EXTRACTION_PROMPT) + '</pre></details>' +
+        '<label class="field" style="margin-top:14px"><span class="lbl">Paste the model output (JSON array)</span>' +
+          '<textarea data-eval="modelOut" placeholder=\'[{"field":"coi_expiry","value":"31/03/2027","quote":"Policy expiry: 31/03/2027","doc":"coi.pdf"}]\'>' + esc(s.modelOut) + '</textarea>' +
+          '<p class="hint">Runs against the documents on the left. No API key and no model call: this is the gate, not the model.</p></label>' +
+        '<div class="row" style="margin-top:12px"><button class="btn primary" data-action="validate-output">Validate output</button>' +
+        '<button class="btn" data-action="load-gate-sample">Load a mixed sample</button></div>' +
+        gateHtml +
+      '</div></div>';
+  }
+
+  function renderChecks() {
+    if (!state.testResult) state.testResult = runEngineTests(EL, FIXTURES);
+    var r = state.testResult;
+    var failing = r.results.filter(function (x) { return !x.pass; });
+    $('#view-checks').innerHTML =
+      '<div class="panel"><div class="panel-head"><h2>Engine checks</h2>' +
+        '<span class="sub">' + r.passed + ' of ' + r.total + ' passing</span>' +
+        '<div class="right"><button class="btn" data-action="rerun-tests">Run again</button></div></div>' +
+      '<div class="panel-body">' +
+        (failing.length
+          ? '<div class="banner"><strong>' + failing.length + ' failing.</strong> ' + esc(failing[0].name) + ' — ' + esc(failing[0].detail) + '</div>'
+          : '<div class="banner"><strong>All ' + r.total + ' checks pass.</strong> Parsing, date formats, entity-name comparison, evidence matching, contradiction detection, every rule, the decision order, the vendor draft, the audit record, the metrics and the model-output gate.</div>') +
+        '<table class="tbl"><thead><tr><th>#</th><th>Check</th><th>Result</th></tr></thead><tbody>' +
+        r.results.map(function (x, i) {
+          return '<tr><td class="mono muted">' + (i + 1) + '</td><td>' + esc(x.name) + '</td>' +
+            '<td><span class="verdict ' + (x.pass ? 'ok' : 'bad') + '">' + (x.pass ? 'pass' : 'fail') + '</span>' +
+            (x.pass ? '' : ' <span class="muted">' + esc(x.detail) + '</span>') + '</td></tr>';
+        }).join('') + '</tbody></table>' +
+      '</div></div>';
+  }
+
+  /* ---------- events ---------- */
+
+  document.addEventListener('click', function (e) {
+    var target = e.target.closest('[data-action]');
+    if (!target) return;
+    var action = target.getAttribute('data-action');
+    var p = active();
+
+    if (action === 'goto-rules') { e.preventDefault(); state.view = 'rules'; render(); return; }
+    if (action === 'goto-queue') { state.view = 'queue'; render(); return; }
+    if (action === 'new-packet') { newPacket(); return; }
+    if (action === 'load-fixtures') { loadFixtures(); return; }
+    if (action === 'open-packet') {
+      state.activeId = target.getAttribute('data-id');
+      state.view = 'packet';
+      render();
+      return;
+    }
+    if (action === 'delete-packet') {
+      if (!p) return;
+      state.packets = state.packets.filter(function (x) { return x.id !== p.id; });
+      state.log = state.log.filter(function (x) { return x.packetId !== p.id; });
+      state.activeId = state.packets[0] ? state.packets[0].id : null;
+      save();
+      render();
+      return;
+    }
+    if (action === 'run-checks') { runActive(); return; }
+    if (action === 'decide') { recordDecision(target.getAttribute('data-decision')); return; }
+    if (action === 'copy-draft') {
+      var draft = $('#draft-text');
+      if (draft) copyText(draft.textContent);
+      return;
+    }
+    if (action === 'copy-prompt') { copyText(EL.EXTRACTION_PROMPT); return; }
+    if (action === 'reset-rules') { state.rules = Object.assign({}, EL.DEFAULT_RULES); save(); render(); return; }
+    if (action === 'reset-log') {
+      state.log = [];
+      state.packets.forEach(function (x) { x.decision = null; });
+      save(); render(); return;
+    }
+    if (action === 'export-csv') { exportCsv(); return; }
+    if (action === 'score-extraction') { scoreExtraction(); return; }
+    if (action === 'load-eval-sample') {
+      var f = FIXTURES[0];
+      state.evalState.expected = f.nextText;
+      state.evalState.docs = f.docsText;
+      save(); render(); return;
+    }
+    if (action === 'validate-output') { validateOutput(); return; }
+    if (action === 'load-gate-sample') {
+      state.evalState.modelOut = JSON.stringify([
+        { field: 'coi_expiry', value: '31/03/2027', quote: 'Policy expiry: 31/03/2027', doc: 'coi-2026.pdf' },
+        { field: 'legal_name', value: 'Verdant Labs Private Limited', quote: 'Legal name: Verdant Labs Private Limited', doc: 'gst-certificate.txt' },
+        { field: 'soc2_expiry', value: '2027-02-28', quote: 'Observation period end: February 28, 2027', doc: 'soc2-report-2026.txt' },
+        { field: 'bank_name', value: 'ICICI Bank', quote: 'ICICI Bank, Koramangala branch', doc: 'bank-letter.txt' },
+        { field: 'ubo', value: 'A. Nair 70%; P. Rao 30%', quote: 'Beneficial owners reviewed: A. Nair 70%, P. Rao 30%', doc: 'screening-memo.txt' },
+        { field: 'tax_id', value: 'AAACV1234K', quote: 'GSTIN: AAACV1234K', doc: 'gst-certificate.txt' }
+      ], null, 2);
+      save(); render(); return;
+    }
+    if (action === 'rerun-tests') { state.testResult = runEngineTests(EL, FIXTURES); renderChecks(); return; }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute('data-bind')) {
+      var p = active();
+      if (p) { p[t.getAttribute('data-bind')] = t.value; save(); }
+      return;
+    }
+    if (t.hasAttribute && t.hasAttribute('data-eval')) {
+      state.evalState[t.getAttribute('data-eval')] = t.value;
+      save();
+      return;
+    }
+    if (t.hasAttribute && t.hasAttribute('data-rule')) {
+      var key = t.getAttribute('data-rule');
+      if (t.type === 'checkbox') state.rules[key] = t.checked;
+      else state.rules[key] = Number(t.value);
+      save();
+    }
+  });
+
+  $$('nav.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.view = b.getAttribute('data-view');
+      render();
+      window.scrollTo(0, 0);
+    });
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Copied.'); },
+        function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Copied.'); } catch (err) { toast('Copy failed.'); }
+    document.body.removeChild(ta);
+  }
+
+  function scoreExtraction() {
+    var s = state.evalState;
+    if (!s.docs.trim()) { toast('Paste the documents first.'); return; }
+    s.result = EL.evaluateExtraction(s.expected, s.docs);
+    save();
+    renderEval();
+  }
+
+  function validateOutput() {
+    var s = state.evalState;
+    if (!s.modelOut.trim()) { toast('Paste the model output first.'); return; }
+    s.gate = EL.validateModelOutput(s.modelOut, s.docs);
+    save();
+    renderEval();
+  }
+
+  function exportCsv() {
+    var head = ['third_party', 'tier', 'review_date', 'changed', 'engine_decision', 'reason_codes', 'reviewer_action', 'override', 'override_reason'];
+    var lines = [head.join(',')];
+    state.packets.forEach(function (p) {
+      var r = p.result;
+      lines.push([
+        csv(p.vendor || 'Untitled'),
+        csv(p.tier),
+        csv(p.reviewDate),
+        r ? r.counts.changed : '',
+        r ? r.decision : '',
+        r ? r.reasons.map(function (x) { return x.code; }).join(' ') : '',
+        p.decision ? p.decision.action : '',
+        p.decision && p.decision.override ? 'yes' : 'no',
+        p.decision ? csv(p.decision.reason) : ''
+      ].join(','));
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'exception-ledger-queue.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function csv(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  /* ---------- boot ---------- */
+
+  load();
+  if (!state.packets.length) {
+    // first run: leave the queue empty, the empty state explains the tool
+  }
+  render();
+  window.EL_APP = { state: state, render: render, runActive: runActive };
+})();
+
+</script>
+</body>
+</html>
