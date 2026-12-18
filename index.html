@@ -216,6 +216,7 @@ ul.reasons li:last-child { border-bottom: 0; }
   padding: 6px 9px; margin-top: 8px; color: var(--ink-2); white-space: pre-wrap; word-break: break-word;
 }
 .quote .src { color: var(--ink-3); display: block; font-size: 11px; margin-bottom: 2px; }
+table.tbl .quote { max-width: 420px; }
 
 pre.draft {
   font-family: var(--mono); font-size: 12px; line-height: 1.65; white-space: pre-wrap;
@@ -240,6 +241,7 @@ pre.draft {
 .verdict.ok { color: var(--clear); }
 .verdict.bad { color: var(--hold); }
 .verdict.warn { color: var(--request); }
+.verdict.muted { color: var(--ink-3); font-weight: 500; }
 
 details.audit { margin-top: 14px; }
 details.audit summary {
@@ -890,6 +892,11 @@ window.onerror = function (msg, src, line) {
       var newServices = normSpace(next.fields.services.value);
       var added = SCOPE_RISK_TERMS.filter(function (t) {
         return newServices.indexOf(t) !== -1 && priorServices.indexOf(t) === -1;
+      }).filter(function (t, i, all) {
+        // drop a term that only repeats a longer match ("hosting" inside "cloud hosting")
+        return !all.some(function (other) {
+          return other !== t && other.length > t.length && other.indexOf(t) !== -1;
+        });
       });
       if (added.length) {
         add('SCOPE-01', 'request', 'services', 'Scope now touches a new risk domain',
@@ -2167,7 +2174,7 @@ window.onerror = function (msg, src, line) {
       if (row.contradiction) { verdict = 'contradicts ' + row.contradiction.doc; cls2 = 'bad'; }
       else if (row.evidence && row.evidence.found) { verdict = 'evidenced · ' + row.evidence.doc; cls2 = 'ok'; }
       else if (row.changed) { verdict = 'no document'; cls2 = 'bad'; }
-      else { verdict = 'not in document set'; cls2 = 'warn'; }
+      else { verdict = 'unchanged · not in this set'; cls2 = 'muted'; }
       return '<tr><td><strong>' + esc(row.label) + '</strong>' + (row.changed ? ' <span class="chip">changed</span>' : '') + '</td>' +
         '<td class="mono muted">' + esc(row.prior || '–') + '</td>' +
         '<td class="mono">' + esc(row.next) + '</td>' +
